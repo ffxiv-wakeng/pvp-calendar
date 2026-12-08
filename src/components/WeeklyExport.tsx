@@ -1,17 +1,11 @@
 import { useMemo } from 'react';
 import { format, startOfWeek, addDays } from 'date-fns';
-import { zhCN, ja, enUS } from 'date-fns/locale';
 import { QRCodeSVG } from 'qrcode.react';
 import { getFrontlineMapForDate } from '@/lib/rotation';
+import { getDateFnsLocale, isCjkLanguage } from '@/lib/i18n';
 import { useSettingsContext } from '@/contexts/useSettingsContext';
 import { MapCard } from '@/components/MapCard';
 import { cn } from '@/lib/utils';
-
-const locales = {
-  zh: zhCN,
-  ja: ja,
-  en: enUS,
-};
 
 interface WeeklyExportProps {
   id?: string;
@@ -20,7 +14,7 @@ interface WeeklyExportProps {
 
 export function WeeklyExport({ id, className }: WeeklyExportProps) {
   const { language, t, timezone, activeTime } = useSettingsContext();
-  const locale = locales[language as keyof typeof locales];
+  const locale = getDateFnsLocale(language);
 
   const weekData = useMemo(() => {
     const today = new Date();
@@ -30,10 +24,14 @@ export function WeeklyExport({ id, className }: WeeklyExportProps) {
       const date = addDays(monday, i);
       const { snapshotMap } = getFrontlineMapForDate(date, timezone, activeTime);
 
-      // Custom format for M月d日 to avoid leading zero
+      // 按各语言习惯格式化月日，避免不必要的前导零
       let dateStr = '';
-      if (language === 'zh') {
+      if (isCjkLanguage(language)) {
         dateStr = `${date.getMonth() + 1}月${date.getDate()}日`;
+      } else if (language === 'de') {
+        dateStr = format(date, 'd. MMM', { locale });
+      } else if (language === 'fr') {
+        dateStr = format(date, 'd MMM', { locale });
       } else {
         dateStr = format(date, 'MMM d', { locale });
       }
@@ -41,7 +39,7 @@ export function WeeklyExport({ id, className }: WeeklyExportProps) {
       return {
         date,
         mapId: snapshotMap,
-        dayName: format(date, 'EEE', { locale }), // 周一
+        dayName: format(date, 'EEE', { locale }),
         dateStr,
       };
     });
@@ -70,11 +68,11 @@ export function WeeklyExport({ id, className }: WeeklyExportProps) {
           <div className="w-8 h-8 rounded-lg flex items-center justify-center shadow-md overflow-hidden">
             <img src="./logo.png" alt="Logo" className="w-full h-full object-contain" />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight leading-tight">
               {t.weeklyRotation}
             </h1>
-            <p className="text-[10px] text-muted-foreground font-semibold tracking-widest uppercase">
+            <p className="text-[10px] text-muted-foreground font-semibold tracking-widest uppercase mt-0.5">
               {weekRange}
             </p>
           </div>
@@ -124,7 +122,7 @@ export function WeeklyExport({ id, className }: WeeklyExportProps) {
           <div className="flex items-center gap-1.5 text-foreground">
             <span className="text-base font-bold tracking-tight">{t.appTitle}</span>
           </div>
-          <p className="text-[10px] text-muted-foreground max-w-[240px] leading-tight mt-0.5">
+          <p className="text-[10px] text-muted-foreground max-w-[320px] leading-snug mt-0.5">
             {t.appDescription}
           </p>
           <p className="text-[9px] text-primary font-medium mt-1.5 opacity-80">

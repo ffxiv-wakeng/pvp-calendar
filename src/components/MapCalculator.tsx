@@ -7,8 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Calculator } from 'lucide-react';
 import { useSettingsContext } from '@/contexts/useSettingsContext';
 import { getCurrentFrontlineMap, getCurrentCCMap } from '@/lib/rotation';
+import { getDateFnsLocale, getWeekStartDay } from '@/lib/i18n';
 import { MapCard, MapBadge } from '@/components/MapCard';
-import { zhCN, ja, enUS } from 'date-fns/locale';
 
 function SectionHeader({ title }: { title: string }) {
   return (
@@ -17,12 +17,6 @@ function SectionHeader({ title }: { title: string }) {
     </h2>
   );
 }
-
-const locales = {
-  zh: zhCN,
-  ja: ja,
-  en: enUS,
-};
 
 interface MapCalculatorProps {
   open?: boolean;
@@ -97,18 +91,18 @@ export function MapCalculator({ open, onOpenChange, trigger }: MapCalculatorProp
           </Button>
         </DialogTrigger>
       ) : null}
-      <DialogContent className="max-w-[96%] sm:max-w-[440px] md:max-w-[800px] max-h-[90vh] overflow-y-auto w-full p-0 gap-0 rounded-xl">
+      <DialogContent className="max-w-[96%] sm:max-w-[440px] md:max-w-[800px] max-h-[90dvh] overflow-y-auto w-full p-0 gap-0 rounded-xl">
         <DialogHeader>
           <DialogTitle>{t.calculator}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col md:flex-row h-full">
           {/* 移动端输入：原生日期时间选择器 */}
-          <div className="md:hidden p-5 border-b border-border/40 flex flex-col gap-3 overflow-hidden">
+          <div className="md:hidden p-4 sm:p-5 border-b border-border/40 flex flex-col gap-3 overflow-hidden">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="mobile-datetime" className="text-sm font-medium text-muted-foreground">
-                {t.date} & {t.time}
+                {t.dateTime}
               </label>
-              <Button type="button" variant="outline" size="sm" className="h-7 text-xs px-2.5" onClick={resetToNow}>
+              <Button type="button" variant="outline" size="sm" className="h-8 text-xs px-2.5 shrink-0" onClick={resetToNow}>
                 {t.now}
               </Button>
             </div>
@@ -118,7 +112,7 @@ export function MapCalculator({ open, onOpenChange, trigger }: MapCalculatorProp
                 type="datetime-local"
                 value={date ? getDateTimeString(date, time) : ''}
                 onChange={(e) => handleDateTimeChange(e.target.value)}
-                className="w-full max-w-full min-w-0 bg-background text-base"
+                className="w-full max-w-full min-w-0 h-10 bg-background text-base"
                 style={{ maxWidth: '100%', boxSizing: 'border-box' }}
               />
             </div>
@@ -127,9 +121,9 @@ export function MapCalculator({ open, onOpenChange, trigger }: MapCalculatorProp
           {/* 桌面端输入：日历与时间选择器 */}
           <div className="hidden md:flex flex-col p-6 pt-4 md:pt-5 items-center md:border-r border-border/40 bg-card/50">
             <div className="w-full">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between gap-2 mb-3">
                 <h2 className="text-sm font-medium text-muted-foreground">{t.date}</h2>
-                <Button type="button" variant="outline" size="sm" className="h-7 text-xs px-2.5" onClick={resetToNow}>
+                <Button type="button" variant="outline" size="sm" className="h-7 text-xs px-2.5 shrink-0" onClick={resetToNow}>
                   {t.now}
                 </Button>
               </div>
@@ -140,12 +134,12 @@ export function MapCalculator({ open, onOpenChange, trigger }: MapCalculatorProp
                   onSelect={(selected) => selected && setDate(selected)}
                   initialFocus
                   fixedWeeks
-                  weekStartsOn={language === 'zh' ? 1 : 0}
-                  locale={locales[language as keyof typeof locales]}
+                  weekStartsOn={getWeekStartDay(language)}
+                  locale={getDateFnsLocale(language)}
                   className="rounded-md border bg-background shadow-sm"
                 />
-                <div className="flex items-center gap-4 w-full px-1">
-                  <Label htmlFor="map-calc-time" className="text-sm font-medium w-12 text-muted-foreground shrink-0">
+                <div className="flex items-center gap-3 w-full px-1">
+                  <Label htmlFor="map-calc-time" className="text-sm font-medium text-muted-foreground shrink-0 whitespace-nowrap">
                     {t.time}
                   </Label>
                   <Input
@@ -153,7 +147,7 @@ export function MapCalculator({ open, onOpenChange, trigger }: MapCalculatorProp
                     type="time"
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
-                    className="flex-1 bg-background flex justify-center"
+                    className="flex-1 min-w-0 bg-background flex justify-center"
                   />
                 </div>
               </div>
@@ -161,26 +155,22 @@ export function MapCalculator({ open, onOpenChange, trigger }: MapCalculatorProp
           </div>
 
           {/* 右栏：计算结果 */}
-          <div className="flex-1 bg-card/50 p-5 sm:p-6 pt-4 md:pt-5 min-w-0">
+          <div className="flex-1 bg-card/50 p-4 sm:p-6 pt-4 md:pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 min-w-0">
             <SectionHeader title={t.map} />
             {calculatedMaps ? (
               <div className="flex flex-col gap-5 mt-2">
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm">{t.frontline}</span>
-                      <MapBadge mapId={calculatedMaps.fl} />
-                    </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-sm">{t.frontline}</span>
+                    <MapBadge mapId={calculatedMaps.fl} />
                   </div>
                   <MapCard mapId={calculatedMaps.fl} showFullName className="w-full max-w-none" />
                 </div>
 
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm">{t.crystallineConflict}</span>
-                      <MapBadge mapId={calculatedMaps.cc} />
-                    </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-sm">{t.crystallineConflict}</span>
+                    <MapBadge mapId={calculatedMaps.cc} />
                   </div>
                   <MapCard mapId={calculatedMaps.cc} showFullName className="w-full max-w-none" />
                 </div>

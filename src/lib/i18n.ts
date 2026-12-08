@@ -1,16 +1,61 @@
-export type Language = 'zh' | 'ja' | 'en';
+import { zhCN, zhTW, ja, enUS, de, fr, type Locale } from 'date-fns/locale';
+
+export type Language = 'zh' | 'zh-TW' | 'ja' | 'en' | 'de' | 'fr';
+
+export const SUPPORTED_LANGUAGES: readonly Language[] = [
+  'zh',
+  'zh-TW',
+  'ja',
+  'en',
+  'de',
+  'fr',
+] as const;
+
+export function isSupportedLanguage(value: unknown): value is Language {
+  return typeof value === 'string' && SUPPORTED_LANGUAGES.includes(value as Language);
+}
+
+/**
+ * 获取对应语言的 date-fns 本地化对象
+ */
+export function getDateFnsLocale(lang: Language): Locale {
+  const map: Record<Language, Locale> = {
+    zh: zhCN,
+    'zh-TW': zhTW,
+    ja,
+    en: enUS,
+    de,
+    fr,
+  };
+  return map[lang] ?? zhCN;
+}
+
+/**
+ * 获取对应语言的每周起始日（0 = 周日，1 = 周一）
+ * 简中、德语、法语遵循周一开始；繁中、日语、英语遵循周日开始
+ */
+export function getWeekStartDay(lang: Language): 0 | 1 {
+  return lang === 'zh' || lang === 'de' || lang === 'fr' ? 1 : 0;
+}
+
+/**
+ * 判断是否为中日韩（CJK）语言环境，用于日期/符号排版适配
+ */
+export function isCjkLanguage(lang: Language): boolean {
+  return lang === 'zh' || lang === 'zh-TW' || lang === 'ja';
+}
 
 export const translations = {
   zh: {
     // App
     appTitle: 'PvP Center',
-    
+
     // Tabs
     frontline: '纷争前线',
     frontlineShort: '纷争前线',
     crystallineConflict: '水晶冲突',
     crystallineConflictShort: '水晶冲突',
-    
+
     // Common
     current: '当前',
     map: '地图',
@@ -21,6 +66,7 @@ export const translations = {
     calculator: '战场计算',
     date: '日期',
     time: '时间',
+    dateTime: '日期与时间',
     timeline: '时间轴',
     settings: '设置',
     language: '语言',
@@ -125,13 +171,13 @@ export const translations = {
     rivalWings: '烈羽争锋',
     rivalWingsDesc: '失败 750 / 获胜 1250',
     seriesDaysRemaining: '距离当前赛季结束({date})还有{days}天',
-    
+
     // Frontline
     calendarHint: '日期下标展示的是活跃时间（{time}）所处的地图快照。悬停或点击日期可查看当日轮换详情。',
-    
+
     // Crystalline Conflict
     nextDay: '次日',
-    
+
     // Map names
     maps: {
       secure: '周边遗迹群（阵地战）',
@@ -161,19 +207,185 @@ export const translations = {
       redsands: '赤土',
       harmonias: '书库',
     },
-    
+
+    // Weekdays
+    weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+    months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+  },
+  'zh-TW': {
+    // App
+    appTitle: 'PvP Center',
+
+    // Tabs
+    frontline: '紛爭前線',
+    frontlineShort: '紛爭前線',
+    crystallineConflict: '水晶衝突',
+    crystallineConflictShort: '水晶衝突',
+
+    // Common
+    current: '目前',
+    map: '地圖',
+    currentMap: '目前地圖',
+    nextRotation: '下次輪換',
+    rotationSchedule: '輪換規則',
+    calendar: '日曆',
+    calculator: '戰場計算',
+    date: '日期',
+    time: '時間',
+    dateTime: '日期與時間',
+    timeline: '時間軸',
+    settings: '設定',
+    language: '語言',
+    theme: '主題',
+    timezone: '時區',
+    activeTime: '開始活躍時間',
+    activeTimeHelp: '日曆日期下方將顯示該時間正在輪換的地圖快照。',
+    light: '淺色',
+    dark: '深色',
+    system: '跟隨系統',
+    hours: '小時',
+    minutes: '分鐘',
+    seconds: '秒',
+    day: '日',
+    appVersion: '應用版本',
+    gameVersionPrefix: '遊戲版本',
+    supportGameVer: '遊戲適配版本',
+    lastUpdate: '上次更新',
+    exportWeekly: '本週週曆',
+    weeklyRotation: '本週戰場圖',
+    exportSuccess: '圖片已產生，可儲存或長按／右鍵複製',
+    exportFailed: '圖片產生失敗，請稍後再試',
+    downloadImage: '儲存圖片',
+    close: '關閉',
+    today: '今天',
+    now: '目前時間',
+    previousMonth: '上個月',
+    nextMonth: '下個月',
+    selectDateTimeHint: '請選擇日期和時間以檢視對應地圖',
+    noMatchingJobs: '找不到符合條件的職業',
+    clearFilters: '重設篩選',
+    helpTipLabel: '檢視說明',
+    notFoundTitle: '找不到頁面',
+    returnHome: '返回首頁',
+    appDescription: '即時追蹤對戰地圖輪換資訊。',
+    checkUpdate: '檢查更新',
+    checkingUpdate: '正在檢查更新...',
+    alreadyLatest: '目前已是最新版本',
+    updateFound: '發現新版本，正在載入最新內容...',
+    updateCheckFailed: '檢查更新失敗，請稍後再試',
+    offlineReady: '應用已準備好離線使用',
+    offlineMode: '離線模式',
+
+    // Toolbox & Adjustments
+    toolbox: '實用工具',
+    adjustmentLookup: '補正速查',
+    adjustmentOverview: '補正總覽',
+    killThresholdCalc: '斬殺線計算器',
+    role: '職能',
+    roles: {
+      tank: '防護職業',
+      healer: '治療職業',
+      melee: '近戰DPS',
+      ranged: '遠敏DPS',
+      caster: '法系DPS',
+    },
+    job: '職業',
+    baseHp: '基礎HP',
+    damageDealt: '造成傷害',
+    damageTaken: '承受傷害',
+    lbGauge: '極限槽累積速度',
+    effectiveHp: '等效血量',
+    attackerJob: '自身職業',
+    comboPotency: '連招威力',
+    battleHigh: '鬥志昂揚',
+    guard: '堅守陣地',
+    attackerJobTip: '部分職業具有造成傷害的補正',
+    comboPotencyTip: '連招威力請填入計算自身增益／敵方減益後的等效威力',
+    guardTip: '「周邊遺跡群（陣地戰）」模式中，身處據點中心旗幟圈內的玩家會獲得此狀態，造成的傷害提高50%',
+    killThreshold: '斬殺線',
+    finalDamage: '預估傷害',
+    filterRole: '依職能篩選',
+    allRoles: '全部',
+    searchJob: '搜尋職業...',
+    noAdjustment: '-',
+    confirmCalc: '檢視斬殺線',
+    editParams: '修改資料',
+    sortHighToLow: '由高到低',
+    sortLowToHigh: '由低到高',
+    killNotice: '連招威力與各項補正採乘算，顯示擊殺對應職業所需的生命值百分比。',
+
+    // Series Malmstones Calculator
+    malmstoneCalc: '星里路標',
+    malmstoneTitle: '星里路標',
+    currentSeriesLevel: '目前等級',
+    currentSeriesExp: '目前等級經驗',
+    remainingExpTo25: '距離 25 級還需經驗',
+    earnedTotalExp: '已累計',
+    seriesProgress: '系列賽進度',
+    reachedTargetLevel: '已達到 25 級，可領取全部珍稀獎勵！',
+    matchesNeeded: '所需場次',
+    matchUnit: '場',
+    bestCase: '最優',
+    worstCase: '最差',
+    expectedCase: '期望',
+    dailyFrontline: '每日挑戰：紛爭前線',
+    dailyFrontlineDesc: '每日首次完成可額外獲得1500經驗',
+    frontlineModeDesc: '冠軍1500 / 亞軍1250 / 季軍1000，獲得季軍會讓後續場次的獎勵+10%（最高50%），獲得冠軍則重設獎勵加成',
+    dailyExpectedDesc: '包含每日首次 1500 額外經驗，依各名次各 1/3 機率及季軍加成綜合計算單場平均經驗（約 2871/場）並無條件進位。',
+    flExpectedDesc: '依各名次各 1/3 機率及季軍加成綜合計算單場平均經驗（約 1371/場）並無條件進位。',
+    ccModeDesc: '失敗或平手 700 / 獲勝 900',
+    rivalWings: '烈羽爭鋒',
+    rivalWingsDesc: '失敗 750 / 獲勝 1250',
+    seriesDaysRemaining: '距離本賽季結束({date})還有{days}天',
+
+    // Frontline
+    calendarHint: '日期下方顯示的是活躍時間（{time}）所處的地圖快照。懸停或點擊日期可檢視當日輪換詳情。',
+
+    // Crystalline Conflict
+    nextDay: '隔日',
+
+    // Map names
+    maps: {
+      secure: '周邊遺跡群（陣地戰）',
+      seize: '塵封秘岩（爭奪戰）',
+      shatter: '榮譽野（碎冰戰）',
+      naadam: '昂薩哈凱爾（競爭戰）',
+      triumph: '沃刻其特（演習戰）',
+      palaistra: '角力學校',
+      volcanic: '火山之心',
+      castletown: '機關大殿',
+      bayside: '海岸鬥場',
+      cloudnine: '九霄雲上',
+      redsands: '赤土紅沙',
+      harmonias: '休兵書庫',
+    },
+    mapShort: {
+      secure: '陣地',
+      seize: '塵封',
+      shatter: '碎冰',
+      naadam: '草原',
+      triumph: '沃刻',
+      palaistra: '角力',
+      volcanic: '火山',
+      castletown: '機關',
+      bayside: '海岸',
+      cloudnine: '九霄',
+      redsands: '赤土',
+      harmonias: '書庫',
+    },
+
     // Weekdays
     weekdays: ['日', '一', '二', '三', '四', '五', '六'],
     months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
   },
   ja: {
     appTitle: 'PvP Center',
-    
+
     frontline: 'フロントライン',
     frontlineShort: 'FL',
     crystallineConflict: 'クリスタルコンフリクト',
     crystallineConflictShort: 'CC',
-    
+
     current: '現在',
     map: 'マップ',
     currentMap: '現在のマップ',
@@ -183,6 +395,7 @@ export const translations = {
     calculator: '計算機',
     date: '日付',
     time: '時間',
+    dateTime: '日付と時間',
     timeline: 'タイムライン',
     settings: '設定',
     language: '言語',
@@ -287,11 +500,11 @@ export const translations = {
     rivalWings: 'ライバルウィングズ',
     rivalWingsDesc: '敗北 750 / 勝利 1250',
     seriesDaysRemaining: '現在のシリーズ終了({date})まであと{days}日',
-    
+
     calendarHint: '日付の下に表示されているのは活動時間（{time}）時点のマップです。ホバーまたはタップで当日の詳細を表示。',
-    
+
     nextDay: '翌日',
-    
+
     maps: {
       secure: '外縁遺跡群（制圧戦）',
       seize: 'シールロック（争奪戦）',
@@ -320,18 +533,18 @@ export const translations = {
       redsands: '砂',
       harmonias: '書館',
     },
-    
+
     weekdays: ['日', '月', '火', '水', '木', '金', '土'],
     months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
   },
   en: {
     appTitle: 'PvP Center',
-    
+
     frontline: 'Frontline',
     frontlineShort: 'FL',
     crystallineConflict: 'Crystalline Conflict',
     crystallineConflictShort: 'CC',
-    
+
     current: 'Current',
     map: 'Map',
     currentMap: 'Current Map',
@@ -341,6 +554,7 @@ export const translations = {
     calculator: 'Calculator',
     date: 'Date',
     time: 'Time',
+    dateTime: 'Date & Time',
     timeline: 'Timeline',
     settings: 'Settings',
     language: 'Language',
@@ -388,7 +602,7 @@ export const translations = {
     toolbox: 'Toolbox',
     adjustmentLookup: 'Job Adjustments',
     adjustmentOverview: 'Overview',
-    killThresholdCalc: 'Kill Threshold Calculator',
+    killThresholdCalc: 'Kill Threshold',
     role: 'Role',
     roles: {
       tank: 'Tank',
@@ -445,13 +659,13 @@ export const translations = {
     rivalWings: 'Rival Wings',
     rivalWingsDesc: 'Loss 750 / Win 1250',
     seriesDaysRemaining: '{days} days left until current Series ends ({date})',
-    
+
     calendarHint: 'The map displayed under the date is the snapshot at your active time ({time}). Hover or tap the date to view rotation info.',
-    
+
     nextDay: 'Next day ',
-    
+
     maps: {
-      secure: 'Secure Ruins (Secure)',
+      secure: 'The Borderland Ruins (Secure)',
       seize: 'Seal Rock (Seize)',
       shatter: 'The Fields of Glory (Shatter)',
       naadam: 'Onsal Hakair (Danshig Naadam)',
@@ -478,14 +692,332 @@ export const translations = {
       redsands: 'Sands',
       harmonias: 'Harmonias',
     },
-    
+
     weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  },
+  de: {
+    appTitle: 'PvP Center',
+
+    frontline: 'Frontlinie',
+    frontlineShort: 'FL',
+    crystallineConflict: 'Crystalline Conflict',
+    crystallineConflictShort: 'CC',
+
+    current: 'Aktuell',
+    map: 'Karte',
+    currentMap: 'Aktuelle Karte',
+    nextRotation: 'Nächster Wechsel',
+    rotationSchedule: 'Rotationsfolge',
+    calendar: 'Kalender',
+    calculator: 'Kartenrechner',
+    date: 'Datum',
+    time: 'Uhrzeit',
+    dateTime: 'Datum & Uhrzeit',
+    timeline: 'Zeitplan',
+    settings: 'Einstellungen',
+    language: 'Sprache',
+    theme: 'Design',
+    timezone: 'Zeitzone',
+    activeTime: 'Aktive Spielzeit',
+    activeTimeHelp: 'Unter jedem Datum im Kalender wird die Karte angezeigt, die zu dieser Uhrzeit aktiv ist.',
+    light: 'Hell',
+    dark: 'Dunkel',
+    system: 'System',
+    hours: 'Std.',
+    minutes: 'Min.',
+    seconds: 'Sek.',
+    day: 'Tag',
+    appVersion: 'App-Version',
+    gameVersionPrefix: 'Patch ',
+    supportGameVer: 'Unterstützter Patch',
+    lastUpdate: 'Letztes Update',
+    exportWeekly: 'Wochenplan exportieren',
+    weeklyRotation: 'Frontlinie · Wochenplan',
+    exportSuccess: 'Bild erstellt! Speichern oder zum Kopieren lange drücken / Rechtsklick.',
+    exportFailed: 'Bilderstellung fehlgeschlagen. Bitte erneut versuchen.',
+    downloadImage: 'Speichern',
+    close: 'Schließen',
+    today: 'Heute',
+    now: 'Jetzt',
+    previousMonth: 'Vorheriger Monat',
+    nextMonth: 'Nächster Monat',
+    selectDateTimeHint: 'Datum und Uhrzeit wählen, um Karten zu berechnen',
+    noMatchingJobs: 'Keine passenden Jobs gefunden',
+    clearFilters: 'Filter zurücksetzen',
+    helpTipLabel: 'Mehr Infos',
+    notFoundTitle: 'Seite nicht gefunden',
+    returnHome: 'Zur Startseite',
+    appDescription: 'Verfolge PvP-Kartenrotationen in Echtzeit. Für die FFXIV-Community.',
+    checkUpdate: 'Nach Updates suchen',
+    checkingUpdate: 'Suche nach Updates...',
+    alreadyLatest: 'Bereits auf dem neuesten Stand',
+    updateFound: 'Neue Version gefunden, wird geladen...',
+    updateCheckFailed: 'Update-Prüfung fehlgeschlagen. Bitte erneut versuchen.',
+    offlineReady: 'App ist offline einsatzbereit',
+    offlineMode: 'Offline-Modus',
+
+    // Toolbox & Adjustments
+    toolbox: 'Werkzeuge',
+    adjustmentLookup: 'Job-Anpassungen',
+    adjustmentOverview: 'Übersicht',
+    killThresholdCalc: 'Kill-Schwelle',
+    role: 'Rolle',
+    roles: {
+      tank: 'Verteidiger',
+      healer: 'Heiler',
+      melee: 'Nahkämpfer',
+      ranged: 'Fernkämpfer',
+      caster: 'Magier',
+    },
+    job: 'Job',
+    baseHp: 'Basis-LP',
+    damageDealt: 'Ausget. Schaden',
+    damageTaken: 'Erlitt. Schaden',
+    lbGauge: 'Limitrausch',
+    effectiveHp: 'Effektive LP',
+    attackerJob: 'Eigener Job',
+    comboPotency: 'Kombo-Attackewert',
+    battleHigh: 'Kampfrausch',
+    guard: 'Flaggenzone',
+    attackerJobTip: 'Einige Jobs haben Modifikatoren für verursachten Schaden.',
+    comboPotencyTip: 'Effektiven Attackewert inklusive eigener Buffs und gegnerischer Debuffs eingeben.',
+    guardTip: 'In „Äußere Ruinen (Sicherung)“ erhalten Spieler im zentralen Flaggenbereich diesen Effekt (+50 % Schaden).',
+    killThreshold: 'Kill-%',
+    finalDamage: 'Erw. Schaden',
+    filterRole: 'Nach Rolle filtern',
+    allRoles: 'Alle',
+    searchJob: 'Job suchen...',
+    noAdjustment: '-',
+    confirmCalc: 'Kill-Schwelle anzeigen',
+    editParams: 'Bearbeiten',
+    sortHighToLow: 'Absteigend',
+    sortLowToHigh: 'Aufsteigend',
+    killNotice: 'Multipliziert den Kombo-Attackewert mit allen Modifikatoren und zeigt den LP-Anteil je Zieljob.',
+
+    // Series Malmstones Calculator
+    malmstoneCalc: 'Serien-Malme',
+    malmstoneTitle: 'Serien-Malme-Rechner',
+    currentSeriesLevel: 'Aktuelle Stufe',
+    currentSeriesExp: 'Aktuelle Stufen-EP',
+    remainingExpTo25: 'EP bis Stufe 25',
+    earnedTotalExp: 'Gesammelt',
+    seriesProgress: 'Fortschritt',
+    reachedTargetLevel: 'Stufe 25 erreicht! Alle seltenen Belohnungen freigeschaltet.',
+    matchesNeeded: 'Benötigte Spiele',
+    matchUnit: 'Spiele',
+    bestCase: 'Min.',
+    worstCase: 'Max.',
+    expectedCase: 'Ø ca.',
+    dailyFrontline: 'Zufallsinhalt: Frontlinie',
+    dailyFrontlineDesc: 'Der erste tägliche Abschluss gewährt zusätzlich 1.500 Serien-EP.',
+    frontlineModeDesc: '1. Platz 1.500 / 2. Platz 1.250 / 3. Platz 1.000; der 3. Platz erhöht Folgebelohnungen um +10 % (max. 50 %), Reset bei 1. Platz.',
+    dailyExpectedDesc: 'Inkl. 1.500 Tagesbonus. Berechnet den Durchschnitt (~2.871 EP/Spiel) bei je 1/3 Platzierungswahrscheinlichkeit und 3.-Platz-Bonus.',
+    flExpectedDesc: 'Berechnet den Durchschnitt (~1.371 EP/Spiel) bei je 1/3 Platzierungswahrscheinlichkeit und 3.-Platz-Bonus.',
+    ccModeDesc: 'Niederlage/Unentschieden 700 / Sieg 900',
+    rivalWings: 'Stahlvögel',
+    rivalWingsDesc: 'Niederlage 750 / Sieg 1.250',
+    seriesDaysRemaining: 'Noch {days} Tage bis zum Serienende ({date})',
+
+    calendarHint: 'Unter dem Datum wird die Karte zu deiner aktiven Spielzeit ({time}) angezeigt. Zum Ansehen der Tagesdetails fahren oder tippen.',
+
+    nextDay: 'Morgen ',
+
+    maps: {
+      secure: 'Äußere Ruinen (Sicherung)',
+      seize: 'Robbenholm (Eroberung)',
+      shatter: 'Feld der Ehre (Zersplitterung)',
+      naadam: 'Onsal Hakair (Danshig Naadam)',
+      triumph: 'Worqor Chirteh (Triumph)',
+      palaistra: 'Palästra',
+      volcanic: 'Herz des Vulkans',
+      castletown: 'Mechanische Menagerie',
+      bayside: 'Küstenkampf',
+      cloudnine: 'Wolke Sieben',
+      redsands: 'Rote Sande',
+      harmonias: 'Archeia Harmonias',
+    },
+    mapShort: {
+      secure: 'Ruinen',
+      seize: 'Robben',
+      shatter: 'Ehre',
+      naadam: 'Onsal',
+      triumph: 'Worqor',
+      palaistra: 'Palästra',
+      volcanic: 'Vulkan',
+      castletown: 'Menag.',
+      bayside: 'Küste',
+      cloudnine: 'Wolke',
+      redsands: 'Sande',
+      harmonias: 'Harmon.',
+    },
+
+    weekdays: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+    months: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+  },
+  fr: {
+    appTitle: 'PvP Center',
+
+    frontline: 'Front',
+    frontlineShort: 'Front',
+    crystallineConflict: 'Crystalline Conflict',
+    crystallineConflictShort: 'CC',
+
+    current: 'En cours',
+    map: 'Carte',
+    currentMap: 'Carte actuelle',
+    nextRotation: 'Prochaine rotation',
+    rotationSchedule: 'Ordre de rotation',
+    calendar: 'Calendrier',
+    calculator: 'Calculateur',
+    date: 'Date',
+    time: 'Heure',
+    dateTime: 'Date et heure',
+    timeline: 'Chronologie',
+    settings: 'Paramètres',
+    language: 'Langue',
+    theme: 'Thème',
+    timezone: 'Fuseau horaire',
+    activeTime: 'Heure habituelle',
+    activeTimeHelp: 'Chaque case du calendrier affiche la carte active à cette heure comme aperçu du jour.',
+    light: 'Clair',
+    dark: 'Sombre',
+    system: 'Système',
+    hours: 'h',
+    minutes: 'min',
+    seconds: 's',
+    day: 'Jour',
+    appVersion: 'Version',
+    gameVersionPrefix: 'Patch ',
+    supportGameVer: 'Patch pris en charge',
+    lastUpdate: 'Mise à jour',
+    exportWeekly: 'Programme hebdo',
+    weeklyRotation: 'Front · Programme hebdo',
+    exportSuccess: 'Image générée ! Enregistrez-la ou faites un appui long / clic droit pour copier.',
+    exportFailed: 'Échec de la génération. Veuillez réessayer.',
+    downloadImage: 'Télécharger',
+    close: 'Fermer',
+    today: 'Aujourd’hui',
+    now: 'Maintenant',
+    previousMonth: 'Mois précédent',
+    nextMonth: 'Mois suivant',
+    selectDateTimeHint: 'Choisissez une date et une heure pour voir les cartes',
+    noMatchingJobs: 'Aucun job correspondant',
+    clearFilters: 'Réinitialiser',
+    helpTipLabel: 'Plus d’infos',
+    notFoundTitle: 'Page introuvable',
+    returnHome: 'Retour à l’accueil',
+    appDescription: 'Suivez les rotations JcJ en temps réel. Conçu pour la communauté FFXIV.',
+    checkUpdate: 'Vérifier les mises à jour',
+    checkingUpdate: 'Vérification en cours...',
+    alreadyLatest: 'Déjà à jour',
+    updateFound: 'Nouvelle version détectée, chargement...',
+    updateCheckFailed: 'Échec de la vérification. Veuillez réessayer.',
+    offlineReady: 'Application prête hors ligne',
+    offlineMode: 'Mode hors ligne',
+
+    // Toolbox & Adjustments
+    toolbox: 'Boîte à outils',
+    adjustmentLookup: 'Ajustements JcJ',
+    adjustmentOverview: 'Aperçu',
+    killThresholdCalc: 'Seuil de KO',
+    role: 'Rôle',
+    roles: {
+      tank: 'Tank',
+      healer: 'Soigneur',
+      melee: 'DPS mêlée',
+      ranged: 'DPS distance',
+      caster: 'DPS magique',
+    },
+    job: 'Job',
+    baseHp: 'PV de base',
+    damageDealt: 'Dégâts infligés',
+    damageTaken: 'Dégâts subis',
+    lbGauge: 'Transcendance',
+    effectiveHp: 'PV effectifs',
+    attackerJob: 'Votre job',
+    comboPotency: 'Puissance du combo',
+    battleHigh: 'Ivresse du combat',
+    guard: 'Zone drapeau',
+    attackerJobTip: 'Certains jobs ont un modificateur de dégâts infligés.',
+    comboPotencyTip: 'Indiquez la puissance effective en incluant vos bonus et les malus de la cible.',
+    guardTip: 'Dans « Ruines frontalières (annexion) », rester dans le cercle du drapeau central augmente les dégâts infligés de 50 %.',
+    killThreshold: 'Seuil %',
+    finalDamage: 'Dégâts est.',
+    filterRole: 'Filtrer par rôle',
+    allRoles: 'Tous',
+    searchJob: 'Rechercher un job...',
+    noAdjustment: '-',
+    confirmCalc: 'Voir les seuils de KO',
+    editParams: 'Modifier',
+    sortHighToLow: 'Décroissant',
+    sortLowToHigh: 'Croissant',
+    killNotice: 'Multiplie la puissance par tous les modificateurs pour afficher le % de PV retiré à chaque job.',
+
+    // Series Malmstones Calculator
+    malmstoneCalc: 'Malms de série',
+    malmstoneTitle: 'Calculateur de malms de série',
+    currentSeriesLevel: 'Niveau actuel',
+    currentSeriesExp: 'EXP du niveau',
+    remainingExpTo25: 'EXP restante (niv. 25)',
+    earnedTotalExp: 'Cumulé',
+    seriesProgress: 'Progression',
+    reachedTargetLevel: 'Niveau 25 atteint ! Toutes les récompenses rares sont débloquées.',
+    matchesNeeded: 'Parties requises',
+    matchUnit: 'parties',
+    bestCase: 'Min.',
+    worstCase: 'Max.',
+    expectedCase: 'Moy.',
+    dailyFrontline: 'Mission aléatoire : Front',
+    dailyFrontlineDesc: 'La première victoire quotidienne octroie 1 500 EXP bonus.',
+    frontlineModeDesc: '1er 1 500 / 2e 1 250 / 3e 1 000 ; finir 3e ajoute +10 % aux parties suivantes (max. 50 %), réinitialisé en cas de 1re place.',
+    dailyExpectedDesc: 'Inclut le bonus quotidien de 1 500 EXP. Moyenne estimée (~2 871 EXP/partie) avec 1/3 par classement et bonus de 3e place.',
+    flExpectedDesc: 'Moyenne estimée (~1 371 EXP/partie) avec 1/3 par classement et bonus de 3e place.',
+    ccModeDesc: 'Défaite ou égalité 700 / Victoire 900',
+    rivalWings: 'Ailes rivales',
+    rivalWingsDesc: 'Défaite 750 / Victoire 1 250',
+    seriesDaysRemaining: '{days} jours restants avant la fin de série ({date})',
+
+    calendarHint: 'La carte sous chaque date correspond à votre heure habituelle ({time}). Survolez ou touchez une date pour les détails.',
+
+    nextDay: 'Demain ',
+
+    maps: {
+      secure: 'Ruines frontalières (annexion)',
+      seize: 'Rocher des tréfonds (invasion)',
+      shatter: 'Champs de la gloire (brise-glace)',
+      naadam: 'Onsal Hakair (Danshig Naadam)',
+      triumph: 'Worqor Chirteh (manœuvre)',
+      palaistra: 'Le Palestre',
+      volcanic: 'Le Cœur volcanique',
+      castletown: 'Le Traquenard oriental',
+      bayside: 'Le Rivage redoutable',
+      cloudnine: 'Le Petit Nuage',
+      redsands: 'Les Sables sanglants',
+      harmonias: 'La Bibliothèque Harmonia',
+    },
+    mapShort: {
+      secure: 'Ruines',
+      seize: 'Rocher',
+      shatter: 'Gloire',
+      naadam: 'Onsal',
+      triumph: 'Worqor',
+      palaistra: 'Palestre',
+      volcanic: 'Volcan',
+      castletown: 'Traq.',
+      bayside: 'Rivage',
+      cloudnine: 'Nuage',
+      redsands: 'Sables',
+      harmonias: 'Harmonia',
+    },
+
+    weekdays: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+    months: ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'],
   },
 } as const;
 
 export type TranslationKey = keyof typeof translations.zh;
 
 export function getTranslation(lang: Language) {
-  return translations[lang];
+  return translations[lang] ?? translations.zh;
 }

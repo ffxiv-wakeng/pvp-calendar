@@ -23,9 +23,12 @@ import { TIMEZONE_OPTIONS, ACTIVE_TIME_OPTIONS, Theme } from '@/hooks/useSetting
 import { Language } from '@/lib/i18n';
 
 const languages: { value: Language; label: string }[] = [
-  { value: 'zh', label: '中文' },
+  { value: 'zh', label: '简体中文' },
+  { value: 'zh-TW', label: '繁體中文' },
   { value: 'ja', label: '日本語' },
   { value: 'en', label: 'English' },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'fr', label: 'Français' },
 ];
 
 const themes: { value: Theme; icon: typeof Sun; labelKey: 'light' | 'dark' | 'system' }[] = [
@@ -65,34 +68,34 @@ export function SettingsPanel() {
         <Button
           variant="ghost"
           size="icon"
-          className="h-10 w-10 relative"
+          className="h-11 w-11 sm:h-10 sm:w-10 relative"
           title={t.settings}
         >
-          <Settings className="h-5 w-5" />
+          <Settings className="h-5 w-5" aria-hidden="true" />
           <span className="sr-only">{t.settings}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72 max-h-[calc(100dvh-5rem)] overflow-y-auto">
+      <DropdownMenuContent align="end" className="w-72 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto">
         <DropdownMenuLabel>{t.settings}</DropdownMenuLabel>
         <DropdownMenuSeparator />
 
-        {/* 语言设置 */}
+        {/* 语言设置：采用两列网格避免 6 种语言横向拥挤 */}
         <div className="p-2">
           <span className="text-xs text-muted-foreground mb-1.5 block">
             {t.language}
           </span>
-          <div className="flex gap-1" role="group" aria-label={t.language}>
+          <div className="grid grid-cols-2 gap-1.5" role="group" aria-label={t.language}>
             {languages.map((lang) => (
               <Button
                 key={lang.value}
                 type="button"
                 variant={language === lang.value ? 'default' : 'outline'}
                 size="sm"
-                className="flex-1"
+                className="h-9 sm:h-8 px-2 text-xs font-medium justify-center"
                 aria-pressed={language === lang.value}
                 onClick={() => updateSettings({ language: lang.value })}
               >
-                {lang.label}
+                <span className="truncate">{lang.label}</span>
               </Button>
             ))}
           </div>
@@ -115,13 +118,13 @@ export function SettingsPanel() {
                   type="button"
                   variant={theme === th.value ? 'default' : 'outline'}
                   size="sm"
-                  className="flex-1"
+                  className="flex-1 h-9 sm:h-8"
                   aria-label={label}
                   aria-pressed={theme === th.value}
                   title={label}
                   onClick={() => updateSettings({ theme: th.value })}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                 </Button>
               );
             })}
@@ -190,20 +193,20 @@ export function SettingsPanel() {
         <div className="p-2 space-y-2.5">
           <div className="space-y-1 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">{t.appVersion}</span>
-              <span className="font-medium tabular-nums text-foreground">
+              <span className="text-muted-foreground min-w-0 truncate">{t.appVersion}</span>
+              <span className="font-medium tabular-nums text-foreground shrink-0">
                 {import.meta.env.VITE_APP_VERSION}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">{t.supportGameVer}</span>
-              <span className="font-medium tabular-nums text-foreground">
+              <span className="text-muted-foreground min-w-0 truncate">{t.supportGameVer}</span>
+              <span className="font-medium tabular-nums text-foreground shrink-0">
                 {import.meta.env.VITE_SUPPORT_GAME_VER}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">{t.lastUpdate}</span>
-              <span className="font-medium tabular-nums text-foreground">
+              <span className="text-muted-foreground min-w-0 truncate">{t.lastUpdate}</span>
+              <span className="font-medium tabular-nums text-foreground shrink-0">
                 {import.meta.env.VITE_LAST_UPDATE}
               </span>
             </div>
@@ -211,12 +214,12 @@ export function SettingsPanel() {
           <Button
             variant="outline"
             size="sm"
-            className="w-full h-8 text-xs"
+            className="w-full min-h-9 sm:min-h-8 h-auto py-1.5 text-xs whitespace-normal text-center leading-tight"
             onClick={handleCheckUpdate}
             disabled={isCheckingUpdate}
           >
-            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isCheckingUpdate ? 'animate-spin motion-reduce:animate-none' : ''}`} />
-            {isCheckingUpdate ? t.checkingUpdate : t.checkUpdate}
+            <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${isCheckingUpdate ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
+            <span>{isCheckingUpdate ? t.checkingUpdate : t.checkUpdate}</span>
           </Button>
         </div>
       </DropdownMenuContent>

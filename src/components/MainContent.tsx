@@ -15,20 +15,20 @@ export function MainContent() {
 
   return (
     <main className="w-full flex-1 md:min-h-0 md:overflow-y-auto overflow-x-clip">
-      <div className="container max-w-screen-2xl px-4 py-5 sm:py-6">
+      <div className="container max-w-screen-2xl px-3 sm:px-4 py-4 sm:py-6">
         <Tabs
           value={activeTab}
           onValueChange={(value) => updateSettings({ activeTab: value as TabType })}
           className="w-full"
         >
-          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-5 sm:mb-6">
-            <TabsTrigger value="frontline" className="flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              <span>{t.frontlineShort}</span>
+          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-4 sm:mb-6 h-auto min-h-11 sm:min-h-10 p-1">
+            <TabsTrigger value="frontline" className="flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 py-2 sm:py-1.5">
+              <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{t.frontlineShort}</span>
             </TabsTrigger>
-            <TabsTrigger value="cc" className="flex items-center gap-2">
-              <Gem className="h-4 w-4" />
-              <span>{t.crystallineConflictShort}</span>
+            <TabsTrigger value="cc" className="flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 py-2 sm:py-1.5">
+              <Gem className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{t.crystallineConflictShort}</span>
             </TabsTrigger>
           </TabsList>
 

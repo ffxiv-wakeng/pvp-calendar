@@ -91,8 +91,8 @@ export function MapCard({
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
 
       {showName && (
-        <div className={cn('absolute bottom-0 left-0 right-0 p-3 sm:p-4', nameClasses)}>
-          <h3 className="text-white font-semibold text-sm sm:text-base drop-shadow-md line-clamp-2 text-balance">
+        <div className={cn('absolute bottom-0 left-0 right-0 p-2.5 sm:p-4', nameClasses)}>
+          <h3 className="text-white font-semibold text-[13px] sm:text-base leading-snug drop-shadow-md line-clamp-2 text-balance">
             {mapName}
           </h3>
         </div>
@@ -104,16 +104,18 @@ export function MapCard({
 export function MapBadge({ mapId, className }: { mapId: FrontlineMap | CCMap; className?: string }) {
   const { t } = useSettingsContext();
   const shortName = t.mapShort[mapId as keyof typeof t.mapShort];
+  const fullName = t.maps[mapId as keyof typeof t.maps];
 
   return (
     <span
+      title={fullName}
       className={cn(
-        'inline-flex items-center justify-center px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-medium',
+        'inline-flex items-center justify-center max-w-full min-w-0 px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-medium',
         'bg-primary/12 text-primary border border-primary/25',
         className
       )}
     >
-      {shortName}
+      <span className="truncate">{shortName}</span>
     </span>
   );
 }

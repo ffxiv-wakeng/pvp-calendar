@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { HelpTip } from '@/components/HelpTip';
+import { isCjkLanguage } from '@/lib/i18n';
 import { useSettingsContext } from '@/contexts/useSettingsContext';
 import {
   TARGET_MALMSTONE_LEVEL,
@@ -81,14 +82,20 @@ export function MalmstoneCalculator({
     return segments;
   }, [progress.clampedLevel, progress.clampedExp]);
 
-  // 计算距离当前赛季结束的剩余天数与日期格式化
+  // 计算距离当前赛季结束的剩余天数与本地化日期格式化
   const remainingDays = useMemo(() => getRemainingDaysInSeries(), []);
   const formattedEndDate = useMemo(() => {
     const [year, month, day] = SERIES_END_DATE.split('-');
-    if (language === 'en') {
-      return `${year}-${month}-${day}`;
+    if (isCjkLanguage(language)) {
+      return `${year}年${month}月${day}日`;
     }
-    return `${year}年${month}月${day}日`;
+    if (language === 'de') {
+      return `${day}.${month}.${year}`;
+    }
+    if (language === 'fr') {
+      return `${day}/${month}/${year}`;
+    }
+    return `${year}-${month}-${day}`;
   }, [language]);
 
   // 赛季结束提醒文本拆分（高亮加粗天数）
@@ -148,10 +155,10 @@ export function MalmstoneCalculator({
     ];
   }, [progress, t]);
 
-  // 使用全角～连接且不加空格
+  // CJK 使用全角～，欧语使用短破折号连接区间
   const formatRange = (min: number, max: number) => {
     if (min === max) return `${min}`;
-    return `${min}～${max}`;
+    return isCjkLanguage(language) ? `${min}～${max}` : `${min}–${max}`;
   };
 
   // 根据剩余天数决定提醒颜色：<=14 错误色，<=40 警告色，其余主色
@@ -166,14 +173,14 @@ export function MalmstoneCalculator({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[96%] sm:max-w-[680px] md:max-w-[840px] max-h-[90vh] flex flex-col p-0 gap-0 rounded-xl overflow-hidden">
+      <DialogContent className="max-w-[96%] sm:max-w-[680px] md:max-w-[840px] max-h-[90dvh] flex flex-col p-0 gap-0 rounded-xl overflow-hidden">
         {/* 标题 + 赛季倒计时（以状态圆点 + 一行说明呈现，不再单独占一个色块） */}
-        <DialogHeader className="px-5 sm:px-6 pt-5 pb-3 space-y-1.5 text-left">
+        <DialogHeader className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3 space-y-1.5 text-left">
           <DialogTitle className="text-base sm:text-lg font-semibold tracking-tight">
             {t.malmstoneTitle}
           </DialogTitle>
-          <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-            <span className="relative flex h-2 w-2 shrink-0">
+          <div className="flex items-start sm:items-center gap-2 text-[13px] text-muted-foreground leading-snug">
+            <span className="relative flex h-2 w-2 shrink-0 mt-1.5 sm:mt-0">
               {isErrorDays && (
                 <span className="absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-60 animate-ping motion-reduce:hidden" />
               )}
@@ -207,7 +214,7 @@ export function MalmstoneCalculator({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 pt-2 pb-5 sm:pb-6 space-y-5">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4 sm:space-y-5">
           {/* 进度卡片：左侧输入（等级、经验），右侧结果（剩余经验 + 分段进度），中间一条细分隔线 */}
           <div className={cn(cardClass, 'grid grid-cols-1 md:grid-cols-[248px_1fr]')}>
             {/* 左侧：当前等级 & 当前等级经验 */}
@@ -276,7 +283,7 @@ export function MalmstoneCalculator({
                       const maxAllowed = Math.max(0, progress.maxExpInLevel - 1);
                       setExp(Math.min(maxAllowed, Math.max(0, Math.floor(val))));
                     }}
-                    className="h-10 bg-background pr-20 font-medium tabular-nums focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-0"
+                    className="h-10 bg-background pr-20 text-base sm:text-sm font-medium tabular-nums focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-0"
                   />
                   {progress.maxExpInLevel > 0 && (
                     <span className="absolute right-3 text-[13px] text-muted-foreground tabular-nums pointer-events-none">
@@ -293,11 +300,11 @@ export function MalmstoneCalculator({
                 <div className="text-[13px] font-medium text-muted-foreground">
                   {t.remainingExpTo25}
                 </div>
-                <div className="flex items-end justify-between gap-3">
-                  <span className="text-4xl sm:text-[44px] font-semibold tracking-tight tabular-nums leading-none text-foreground">
+                <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+                  <span className="text-3xl sm:text-[44px] font-semibold tracking-tight tabular-nums leading-none text-foreground">
                     {progress.remainingExp.toLocaleString()}
                   </span>
-                  <span className="text-sm font-medium tabular-nums text-muted-foreground pb-0.5">
+                  <span className="text-sm font-medium tabular-nums text-muted-foreground pb-0.5 shrink-0">
                     {progress.progressPercent.toFixed(1)}%
                   </span>
                 </div>
@@ -327,14 +334,14 @@ export function MalmstoneCalculator({
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground tabular-nums">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] text-muted-foreground tabular-nums">
                   {progress.remainingExp === 0 ? (
-                    <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
-                      <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                      {t.reachedTargetLevel}
+                    <span className="flex items-start sm:items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400 min-w-0 leading-snug">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+                      <span>{t.reachedTargetLevel}</span>
                     </span>
                   ) : (
-                    <span>
+                    <span className="min-w-0">
                       {t.earnedTotalExp}{' '}
                       <span className="text-foreground font-medium">
                         {progress.earnedExp.toLocaleString()}
@@ -355,7 +362,7 @@ export function MalmstoneCalculator({
                 {t.matchesNeeded}
               </h3>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
                 {modeResults.map((mode) => {
                   const Icon = mode.icon;
                   const hasExpected = mode.expectedMatches !== undefined;
@@ -364,24 +371,24 @@ export function MalmstoneCalculator({
                       key={mode.id}
                       className={cn(
                         cardClass,
-                        'p-3.5 flex flex-col gap-3 transition-colors duration-200 hover:border-foreground/20'
+                        'p-3.5 flex flex-col gap-3 transition-colors duration-200 hover:border-foreground/20 min-w-0'
                       )}
                     >
-                      {/* 顶部：图标 + 标题 + 说明提示（紧随标题右侧） */}
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      {/* 顶部：图标 + 标题（允许两行完整显示）+ 说明提示 */}
+                      <div className="flex items-start gap-1.5 min-w-0">
+                        <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" aria-hidden="true" />
                         <span
-                          className="font-medium text-[13px] truncate"
+                          className="font-medium text-[13px] leading-snug line-clamp-2 min-w-0 flex-1"
                           title={mode.name}
                         >
                           {mode.name}
                         </span>
-                        <HelpTip content={mode.desc} />
+                        <HelpTip content={mode.desc} className="-mt-0.5" />
                       </div>
 
-                      {/* 底部：场次区间 + 期望场次（无期望值时占位，保证同一行卡片数字对齐） */}
+                      {/* 底部：场次区间 + 期望场次（桌面/双列无期望值时占位对齐，单列时隐藏空白行） */}
                       <div className="mt-auto space-y-1">
-                        <div className="flex items-baseline gap-1">
+                        <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5">
                           <span className="text-2xl font-semibold tracking-tight tabular-nums leading-none text-foreground">
                             {formatRange(mode.minMatches, mode.maxMatches)}
                           </span>
@@ -391,8 +398,8 @@ export function MalmstoneCalculator({
                         </div>
                         <div
                           className={cn(
-                            'flex items-center gap-1.5 text-[13px] text-muted-foreground tabular-nums',
-                            !hasExpected && 'invisible'
+                            'flex items-center gap-1 text-[13px] text-muted-foreground tabular-nums flex-wrap',
+                            !hasExpected && 'hidden min-[440px]:flex min-[440px]:invisible'
                           )}
                           aria-hidden={!hasExpected}
                         >

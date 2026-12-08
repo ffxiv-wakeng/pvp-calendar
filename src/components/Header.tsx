@@ -6,9 +6,9 @@ export function Header() {
   const { t } = useSettingsContext();
 
   return (
-    <header className="sticky top-0 md:static z-50 shrink-0 w-full border-b border-border/50 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-      <div className="container flex min-h-14 py-1.5 max-w-screen-2xl items-center justify-between gap-3 px-4">
-        <div className="flex items-center gap-2.5 min-w-0">
+    <header className="sticky top-0 md:static z-50 shrink-0 w-full border-b border-border/50 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 pt-[env(safe-area-inset-top,0px)]">
+      <div className="container flex min-h-14 py-1.5 max-w-screen-2xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))]">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <div className="flex items-center justify-center w-8 h-8 overflow-hidden rounded-lg shrink-0">
             <img src="./logo.png" alt={t.appTitle} className="w-full h-full object-contain" />
           </div>
@@ -22,7 +22,7 @@ export function Header() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <Toolbox />
           <SettingsPanel />
         </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Language } from '@/lib/i18n';
+import { Language, isSupportedLanguage } from '@/lib/i18n';
 
 export type Theme = 'light' | 'dark' | 'system';
 export type TabType = 'frontline' | 'cc';
@@ -30,7 +30,18 @@ function getSystemTheme(): 'light' | 'dark' {
 function detectBrowserLanguage(): Language {
   if (typeof navigator === 'undefined') return 'zh';
   const lang = navigator.language.toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo') ||
+    lang.includes('hant')
+  ) {
+    return 'zh-TW';
+  }
+  if (lang.startsWith('zh')) return 'zh';
   if (lang.startsWith('ja')) return 'ja';
+  if (lang.startsWith('de')) return 'de';
+  if (lang.startsWith('fr')) return 'fr';
   if (lang.startsWith('en')) return 'en';
   return 'zh';
 }
@@ -51,6 +62,9 @@ export function useSettings() {
         return {
           ...defaultSettings,
           ...parsed,
+          language: isSupportedLanguage(parsed.language)
+            ? parsed.language
+            : defaultSettings.language,
           activeTime: parsed.activeTime || defaultSettings.activeTime,
         };
       }
@@ -91,12 +105,15 @@ export function useSettings() {
     return () => mediaQuery.removeEventListener('change', handler);
   }, [settings.theme]);
 
-  // 同步文档语言属性，确保无障碍读屏与 CJK 字形选择准确
+  // 同步文档语言属性，确保无障碍读屏与 CJK/欧语字形选择准确
   useEffect(() => {
     const langMap: Record<Language, string> = {
       zh: 'zh-CN',
+      'zh-TW': 'zh-TW',
       ja: 'ja',
       en: 'en',
+      de: 'de',
+      fr: 'fr',
     };
     document.documentElement.lang = langMap[settings.language] || 'zh-CN';
   }, [settings.language]);

@@ -76,6 +76,11 @@
     @apply border-border;
   }
 
+  html {
+    /* 防止键盘焦点或锚点滚动时被顶部吸顶导航栏遮挡 */
+    scroll-padding-top: calc(3.75rem + env(safe-area-inset-top, 0px));
+  }
+
   @media (max-width: 767px) {
     html {
       scrollbar-gutter: stable;
@@ -85,6 +90,16 @@
   body {
     @apply bg-background text-foreground antialiased font-sans;
     font-feature-settings: "rlig" 1, "calt" 1;
+    /* 防止德语长复合词或长字符串撑破移动端窄容器 */
+    overflow-wrap: break-word;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /* 现代纤细滚动条：兼顾浅色与深色主题，WebKit/Blink 使用细胶囊样式，Firefox 使用标准回退 */

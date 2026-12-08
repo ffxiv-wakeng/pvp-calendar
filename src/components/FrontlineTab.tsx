@@ -10,15 +10,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { zhCN, ja, enUS } from 'date-fns/locale';
 import { format } from 'date-fns';
-
-// 语言与 date-fns 本地化对象映射
-const locales = {
-  zh: zhCN,
-  ja: ja,
-  en: enUS,
-};
+import { getDateFnsLocale, getWeekStartDay, isCjkLanguage } from '@/lib/i18n';
 
 export function FrontlineTab() {
   const { t, timezone, activeTime } = useSettingsContext();
@@ -43,15 +36,16 @@ export function FrontlineTab() {
     <div className="grid gap-4 md:gap-6 lg:grid-cols-[4fr_6fr]">
       {/* 当前地图卡片 */}
       <Card className="glass-card overflow-hidden">
-        <CardContent className="p-4 sm:p-6 space-y-4">
+        <CardContent className="p-3.5 sm:p-6 space-y-4">
           <h2 className="text-sm font-medium text-muted-foreground">{t.currentMap}</h2>
           <MapCard mapId={currentData.map} size="lg" />
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex flex-wrap items-baseline justify-between sm:justify-end gap-x-3 gap-y-1">
             <p className="text-xs text-muted-foreground">{t.nextRotation}</p>
             <CountdownTimer
               targetTime={currentData.nextRotation}
               onExpire={refreshData}
               compact
+              className="shrink-0"
             />
           </div>
 
@@ -62,10 +56,10 @@ export function FrontlineTab() {
               {FRONTLINE_MAPS.map((mapId, idx) => {
                 const isCurrent = idx === currentData.mapIndex;
                 return (
-                  <div key={`${mapId}-${idx}`} className="flex items-center">
+                  <div key={`${mapId}-${idx}`} className="flex items-center max-w-full">
                     <span
                       className={cn(
-                        'text-xs px-2 py-1 rounded-md transition-colors',
+                        'text-xs px-2 py-1 rounded-md transition-colors max-w-full truncate',
                         isCurrent
                           ? 'bg-primary/15 text-primary font-semibold ring-1 ring-primary/60'
                           : 'bg-secondary text-secondary-foreground'
@@ -77,7 +71,7 @@ export function FrontlineTab() {
                       {t.mapShort[mapId]}
                     </span>
                     {idx < FRONTLINE_MAPS.length - 1 && (
-                      <ArrowRight className="h-3 w-3 text-muted-foreground/60 mx-1 shrink-0" />
+                      <ArrowRight className="h-3 w-3 text-muted-foreground/60 mx-1 shrink-0" aria-hidden="true" />
                     )}
                   </div>
                 );
@@ -89,8 +83,8 @@ export function FrontlineTab() {
 
       {/* 日历卡片 */}
       <Card className="glass-card overflow-hidden">
-        <CardContent className="p-4 sm:p-6">
-          <div className="flex items-center justify-between mb-4">
+        <CardContent className="p-3 sm:p-6">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <h2 className="text-sm font-medium text-muted-foreground">{t.calendar}</h2>
           </div>
           <FrontlineCalendar timezone={timezone} activeTime={activeTime} />
@@ -109,10 +103,10 @@ function FrontlineCalendar({ timezone, activeTime }: { timezone: number; activeT
   const [currentMonth, setCurrentMonth] = useState(() => new Date());
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const locale = locales[language as keyof typeof locales];
+  const locale = getDateFnsLocale(language);
 
-  // 中文环境从周一开始，其余语言从周日开始
-  const weekStartDay = language === 'zh' ? 1 : 0;
+  // 按语言地区习惯设置每周起始日（简中/德/法周一，繁中/日/英周日）
+  const weekStartDay = getWeekStartDay(language);
 
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
@@ -143,10 +137,9 @@ function FrontlineCalendar({ timezone, activeTime }: { timezone: number; activeT
   today.setHours(0, 0, 0, 0);
   const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
 
-  const monthHeading =
-    language === 'zh' || language === 'ja'
-      ? format(currentMonth, 'yyyy年M月', { locale })
-      : format(currentMonth, 'MMMM yyyy', { locale });
+  const monthHeading = isCjkLanguage(language)
+    ? format(currentMonth, 'yyyy年M月', { locale })
+    : format(currentMonth, 'MMMM yyyy', { locale });
 
   // 格式化时段文案（不包含多余时区信息）
   const formatTimeRange = (start: string, end: string) => {
@@ -163,8 +156,18 @@ function FrontlineCalendar({ timezone, activeTime }: { timezone: number; activeT
     if (language === 'zh') {
       return `${y}年${monthLabel}${day}日 周${weekday}`;
     }
+    if (language === 'zh-TW') {
+      return `${y}年${monthLabel}${day}日 週${weekday}`;
+    }
     if (language === 'ja') {
       return `${y}年${monthLabel}${day}日（${weekday}）`;
+    }
+    if (language === 'de') {
+      return format(date, 'EEE, d. MMM yyyy', { locale });
+    }
+    if (language === 'fr') {
+      const formatted = format(date, 'EEE d MMM yyyy', { locale });
+      return formatted.charAt(0).toUpperCase() + formatted.slice(1);
     }
     return `${weekday}, ${monthLabel} ${day}, ${y}`;
   };
@@ -196,14 +199,14 @@ function FrontlineCalendar({ timezone, activeTime }: { timezone: number; activeT
           variant="ghost"
           size="icon"
           onClick={prevMonth}
-          className="h-9 w-9"
+          className="h-10 w-10 sm:h-9 sm:w-9 shrink-0"
           aria-label={t.previousMonth}
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </Button>
 
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-sm capitalize tabular-nums">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 min-w-0">
+          <span className="font-medium text-sm capitalize tabular-nums text-center">
             {monthHeading}
           </span>
           {!isCurrentMonth && (
@@ -211,7 +214,7 @@ function FrontlineCalendar({ timezone, activeTime }: { timezone: number; activeT
               variant="outline"
               size="sm"
               onClick={goToToday}
-              className="h-6 px-2 text-[11px] font-medium"
+              className="h-7 sm:h-6 px-2 text-[11px] font-medium shrink-0"
             >
               {t.today}
             </Button>
@@ -222,27 +225,27 @@ function FrontlineCalendar({ timezone, activeTime }: { timezone: number; activeT
           variant="ghost"
           size="icon"
           onClick={nextMonth}
-          className="h-9 w-9"
+          className="h-10 w-10 sm:h-9 sm:w-9 shrink-0"
           aria-label={t.nextMonth}
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
 
       {/* 星期表头 */}
-      <div className="my-3 sm:my-4 grid grid-cols-7 gap-1 text-center">
+      <div className="my-2.5 sm:my-4 grid grid-cols-7 gap-0.5 sm:gap-1 text-center">
         {weekDays.map((day, i) => (
-          <div key={i} className="text-xs font-medium text-muted-foreground py-1">
+          <div key={i} className="text-[11px] sm:text-xs font-medium text-muted-foreground py-1 truncate">
             {day}
           </div>
         ))}
       </div>
 
       {/* 日历网格 */}
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {days.map((date, idx) => {
           if (!date) {
-            return <div key={`empty-${idx}`} className="aspect-square" />;
+            return <div key={`empty-${idx}`} className="min-h-[3.25rem] sm:min-h-0 sm:aspect-square" />;
           }
 
           const maps = getFrontlineMapForDate(date, timezone, activeTime);
@@ -256,10 +259,10 @@ function FrontlineCalendar({ timezone, activeTime }: { timezone: number; activeT
               onClick={() => handleDateClick(date)}
               aria-label={dateLabel}
               className={cn(
-                'w-full aspect-square flex flex-col items-center justify-center rounded-lg text-xs cursor-pointer transition-colors relative',
+                'w-full min-h-[3.25rem] sm:min-h-0 sm:aspect-square min-w-0 px-0.5 py-1 flex flex-col items-center justify-center rounded-lg text-xs cursor-pointer transition-colors relative overflow-hidden',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
                 isToday
-                  ? 'ring-2 ring-primary bg-primary/10 hover:bg-primary/15'
+                  ? 'ring-2 ring-inset ring-primary bg-primary/10 hover:bg-primary/15'
                   : isPast
                   ? 'opacity-65 hover:opacity-100 hover:bg-muted/40'
                   : 'hover:bg-muted/50'
@@ -268,17 +271,22 @@ function FrontlineCalendar({ timezone, activeTime }: { timezone: number; activeT
               <span className={cn('text-sm sm:text-base font-medium tabular-nums leading-tight', isToday && 'text-primary font-semibold')}>
                 {date.getDate()}
               </span>
-              <MapBadge mapId={maps.snapshotMap} className="text-[10px] sm:text-xs px-1 sm:px-1.5 py-0 sm:py-0.5 mt-0.5 sm:mt-1 leading-tight" />
+              <MapBadge
+                mapId={maps.snapshotMap}
+                className="text-[9px] min-[400px]:text-[10px] sm:text-xs px-1 sm:px-1.5 py-0 sm:py-0.5 mt-0.5 sm:mt-1 leading-tight max-w-full"
+              />
             </button>
           );
 
           if (isMobile) {
-            return <div key={date.toISOString()}>{dayButton}</div>;
+            return <div key={date.toISOString()} className="min-w-0">{dayButton}</div>;
           }
 
           return (
             <HoverCard key={date.toISOString()} openDelay={80} closeDelay={60}>
-              <HoverCardTrigger asChild>{dayButton}</HoverCardTrigger>
+              <HoverCardTrigger asChild>
+                <div className="min-w-0">{dayButton}</div>
+              </HoverCardTrigger>
               <HoverCardContent className="w-auto min-w-[180px] p-3">
                 <div className="text-xs space-y-2">
                   <div className="font-medium text-foreground pb-1.5 border-b border-border/50">
@@ -324,14 +332,14 @@ function FrontlineCalendar({ timezone, activeTime }: { timezone: number; activeT
 
       {/* 移动端日期详情抽屉 */}
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <DrawerContent className="max-h-[85vh]">
+        <DrawerContent className="max-h-[85dvh]">
           <DrawerHeader className="text-center pb-2">
-            <DrawerTitle className="text-lg">
+            <DrawerTitle className="text-base sm:text-lg leading-snug">
               {selectedDate && formatFullDate(selectedDate)}
             </DrawerTitle>
           </DrawerHeader>
           <div className="border-t border-border/40 mx-4" />
-          <div className="px-4 pb-8 pt-4 overflow-y-auto">
+          <div className="px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom,0px))] overflow-y-auto">
             {selectedDate && (() => {
               const { maps, isSplit, splitHourStr, beforeSplitEndStr } = getRotationInfo(selectedDate);
 

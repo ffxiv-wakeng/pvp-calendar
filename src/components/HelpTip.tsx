@@ -27,10 +27,12 @@ export function HelpTip({ content, className }: HelpTipProps) {
   const { t } = useSettingsContext();
 
   const triggerButtonClass = cn(
-    'inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors',
+    'relative inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors',
     'hover:bg-muted/60 hover:text-foreground active:text-foreground',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     'cursor-pointer shrink-0',
+    // 触屏设备上通过伪元素扩展命中热区（40px+），同时保持视觉紧凑不撑大行高
+    "after:content-[''] after:absolute after:-inset-2.5 sm:after:inset-0",
     className
   );
 

@@ -78,30 +78,30 @@ export function Toolbox() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-10 w-10 relative"
+            className="h-11 w-11 sm:h-10 sm:w-10 relative"
             title={t.toolbox}
           >
-            <Package className="h-5 w-5" />
+            <Package className="h-5 w-5" aria-hidden="true" />
             <span className="sr-only">{t.toolbox}</span>
           </Button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuContent align="end" className="min-w-[13rem] w-auto max-w-[calc(100vw-1.5rem)]">
           <DropdownMenuLabel>{t.toolbox}</DropdownMenuLabel>
           <DropdownMenuSeparator />
 
           {/* 1. 地图计算器 */}
           <DropdownMenuItem
-            className="cursor-pointer gap-2 py-2"
+            className="cursor-pointer gap-2.5 py-2.5 sm:py-2"
             onSelect={() => setCalculatorOpen(true)}
           >
-            <Calculator className="h-4 w-4" />
+            <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t.calculator}</span>
           </DropdownMenuItem>
 
           {/* 2. 导出本周战场图 */}
           <DropdownMenuItem
-            className="cursor-pointer gap-2 py-2"
+            className="cursor-pointer gap-2.5 py-2.5 sm:py-2"
             disabled={isExporting}
             onSelect={(e) => {
               e.preventDefault();
@@ -109,28 +109,28 @@ export function Toolbox() {
             }}
           >
             {isExporting ? (
-              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
             ) : (
-              <Share2 className="h-4 w-4" />
+              <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             )}
             <span>{t.exportWeekly}</span>
           </DropdownMenuItem>
 
           {/* 3. 补正速查 */}
           <DropdownMenuItem
-            className="cursor-pointer gap-2 py-2"
+            className="cursor-pointer gap-2.5 py-2.5 sm:py-2"
             onSelect={() => setLookupOpen(true)}
           >
-            <Swords className="h-4 w-4" />
+            <Swords className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t.adjustmentLookup}</span>
           </DropdownMenuItem>
 
           {/* 4. 星里路标计算器 */}
           <DropdownMenuItem
-            className="cursor-pointer gap-2 py-2"
+            className="cursor-pointer gap-2.5 py-2.5 sm:py-2"
             onSelect={() => setMalmstoneOpen(true)}
           >
-            <Trophy className="h-4 w-4" />
+            <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t.malmstoneCalc}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -160,7 +160,7 @@ export function Toolbox() {
           <DialogHeader className="bg-muted/30">
             <DialogTitle>{t.exportWeekly}</DialogTitle>
           </DialogHeader>
-          <div className="relative aspect-[3/5] max-h-[68vh] w-full overflow-hidden flex items-center justify-center p-4 sm:p-6 bg-muted/10">
+          <div className="relative aspect-[3/5] max-h-[68dvh] w-full overflow-hidden flex items-center justify-center p-4 sm:p-6 bg-muted/10">
             {exportImageUrl && (
               <img
                 src={exportImageUrl}
@@ -169,18 +169,19 @@ export function Toolbox() {
               />
             )}
           </div>
-          <div className="px-5 py-3.5 border-t border-border/50 flex items-center justify-end gap-2">
+          <div className="px-4 sm:px-5 py-3.5 border-t border-border/50 flex flex-wrap items-center justify-end gap-2">
             {exportImageUrl && (
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="min-h-9">
                 <a href={exportImageUrl} download="ffxiv-pvp-weekly.png">
-                  <Download className="h-4 w-4" />
-                  {t.downloadImage}
+                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t.downloadImage}</span>
                 </a>
               </Button>
             )}
             <Button
               variant="outline"
               size="sm"
+              className="min-h-9"
               onClick={() => setIsExportDialogOpen(false)}
             >
               {t.close}

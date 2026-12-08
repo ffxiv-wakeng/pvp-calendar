@@ -136,15 +136,10 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
       if (overviewRoleFilter !== 'all' && job.role !== overviewRoleFilter) {
         return false;
       }
-      // 搜索筛选
+      // 搜索筛选：支持全部已配置语言的职业名称模糊匹配
       if (searchLower) {
-        const nameZh = job.name.zh.toLowerCase();
-        const nameJa = job.name.ja.toLowerCase();
-        const nameEn = job.name.en.toLowerCase();
-        return (
-          nameZh.includes(searchLower) ||
-          nameJa.includes(searchLower) ||
-          nameEn.includes(searchLower)
+        return Object.values(job.name).some((name) =>
+          name.toLowerCase().includes(searchLower)
         );
       }
       return true;
@@ -241,9 +236,9 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[96%] sm:max-w-[700px] md:max-w-[850px] lg:max-w-[960px] h-[640px] max-h-[90vh] flex flex-col p-0 gap-0 rounded-xl overflow-hidden">
+      <DialogContent className="max-w-[96%] sm:max-w-[700px] md:max-w-[850px] lg:max-w-[960px] h-[min(680px,90dvh)] max-h-[90dvh] flex flex-col p-0 gap-0 rounded-xl overflow-hidden">
         {/* 弹窗标题栏：无底部分割线，由下方 Tabs 栏统一承接边界 */}
-        <DialogHeader className="px-5 sm:px-6 pt-5 pb-2 border-b-0">
+        <DialogHeader className="px-4 sm:px-6 pt-4 sm:pt-5 pb-2 border-b-0">
           <DialogTitle>{t.adjustmentLookup}</DialogTitle>
         </DialogHeader>
 
@@ -253,15 +248,15 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
           className="flex-1 flex flex-col min-h-0"
         >
           {/* Tab 导航 */}
-          <div className="px-5 sm:px-6 pt-1 pb-2.5 border-b border-border/50 bg-muted/20">
-            <TabsList className="grid w-full lg:max-w-[320px] grid-cols-2">
-              <TabsTrigger value="overview" className="flex items-center gap-1.5 text-xs sm:text-sm">
-                <Shield className="h-4 w-4" />
-                {t.adjustmentOverview}
+          <div className="px-4 sm:px-6 pt-1 pb-2.5 border-b border-border/50 bg-muted/20">
+            <TabsList className="grid w-full lg:max-w-[440px] grid-cols-2 h-auto min-h-10 p-1">
+              <TabsTrigger value="overview" className="flex items-center justify-center gap-1.5 text-xs sm:text-sm min-w-0 px-2 sm:px-3 py-1.5">
+                <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate" title={t.adjustmentOverview}>{t.adjustmentOverview}</span>
               </TabsTrigger>
-              <TabsTrigger value="calc" className="flex items-center gap-1.5 text-xs sm:text-sm">
-                <Flame className="h-4 w-4" />
-                {t.killThresholdCalc}
+              <TabsTrigger value="calc" className="flex items-center justify-center gap-1.5 text-xs sm:text-sm min-w-0 px-2 sm:px-3 py-1.5">
+                <Flame className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate" title={t.killThresholdCalc}>{t.killThresholdCalc}</span>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -270,26 +265,26 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
           <TabsContent
             value="overview"
             className={cn(
-              "flex-1 min-h-0 p-4 sm:p-6 pt-3 gap-3 m-0 mt-0 overflow-hidden outline-none",
+              "flex-1 min-h-0 p-3.5 sm:p-6 pt-3 gap-3 m-0 mt-0 overflow-hidden outline-none",
               activeTab === 'overview' ? 'flex flex-col' : '!hidden'
             )}
           >
             {/* 顶部搜索与职能筛选 */}
             {/* 移动端：搜索框与职业类型整合为 Select，输入保持 16px 避免 iOS Safari 自动放大 */}
             <div className="flex sm:hidden items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <Input
                   placeholder={t.searchJob}
                   aria-label={t.searchJob}
                   value={overviewSearch}
                   onChange={(e) => setOverviewSearch(e.target.value)}
-                  className="pl-8 h-9 text-base bg-background"
+                  className="pl-8 h-10 text-base bg-background"
                 />
               </div>
-              <div className="w-[128px] shrink-0">
+              <div className="w-[44%] min-w-[116px] max-w-[176px] shrink-0">
                 <Select value={overviewRoleFilter} onValueChange={setOverviewRoleFilter}>
-                  <SelectTrigger className="h-9 text-xs bg-background" aria-label={t.filterRole}>
+                  <SelectTrigger className="h-10 text-xs bg-background" aria-label={t.filterRole}>
                     <SelectValue placeholder={t.allRoles} />
                   </SelectTrigger>
                   <SelectContent>
@@ -303,10 +298,10 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
               </div>
             </div>
 
-            {/* 桌面端：左侧搜索框，右侧全部职能按钮组 */}
-            <div className="hidden sm:flex flex-row gap-2.5 items-center justify-between">
-              <div className="relative flex-1 max-w-xs">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            {/* 桌面端与平板端：平板宽度自动换行，宽屏单行左右分布 */}
+            <div className="hidden sm:flex flex-col md:flex-row gap-2.5 md:items-center md:justify-between">
+              <div className="relative w-full md:max-w-[220px] lg:max-w-xs shrink-0">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <Input
                   placeholder={t.searchJob}
                   aria-label={t.searchJob}
@@ -334,177 +329,199 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
               </div>
             </div>
 
-            {/* 表格展示 */}
-            <div className="flex-1 min-h-0 rounded-lg border border-border/60 overflow-hidden">
-              <ScrollArea className="h-full w-full [&>div>div]:!block">
-                <table className="w-full caption-bottom text-sm border-collapse min-w-[580px] sm:min-w-0">
-                  <TableHeader className="sticky top-0 bg-background/95 backdrop-blur z-20 shadow-xs">
-                    <TableRow className="border-b bg-background/95 backdrop-blur hover:bg-background/95">
-                      <TableHead aria-sort={getAriaSort('default')} className="w-[130px] sm:w-[180px] min-w-[130px] whitespace-nowrap bg-background/95 p-0">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort('default')}
-                          className="flex h-11 w-full items-center gap-1 px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                        >
-                          {t.job}
-                          {renderSortIcon('default')}
-                        </button>
-                      </TableHead>
-                      <TableHead aria-sort={getAriaSort('hp')} className="min-w-[80px] whitespace-nowrap bg-background/95 p-0">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort('hp')}
-                          className="flex h-11 w-full items-center gap-1 px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                        >
-                          {t.baseHp}
-                          {renderSortIcon('hp')}
-                        </button>
-                      </TableHead>
-                      <TableHead aria-sort={getAriaSort('damageDealt')} className="min-w-[85px] whitespace-nowrap bg-background/95 p-0">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort('damageDealt')}
-                          className="flex h-11 w-full items-center gap-1 px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                        >
-                          {t.damageDealt}
-                          {renderSortIcon('damageDealt')}
-                        </button>
-                      </TableHead>
-                      <TableHead aria-sort={getAriaSort('damageTaken')} className="min-w-[85px] whitespace-nowrap bg-background/95 p-0">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort('damageTaken')}
-                          className="flex h-11 w-full items-center gap-1 px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                        >
-                          {t.damageTaken}
-                          {renderSortIcon('damageTaken')}
-                        </button>
-                      </TableHead>
-                      <TableHead aria-sort={getAriaSort('lbGauge')} className="min-w-[110px] whitespace-nowrap bg-background/95 p-0">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort('lbGauge')}
-                          className="flex h-11 w-full items-center gap-1 px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                        >
-                          {t.lbGauge}
-                          {renderSortIcon('lbGauge')}
-                        </button>
-                      </TableHead>
-                      <TableHead aria-sort={getAriaSort('effectiveHp')} className="min-w-[95px] whitespace-nowrap bg-background/95 p-0">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort('effectiveHp')}
-                          className="flex h-11 w-full items-center justify-end gap-1 px-4 text-right font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                        >
-                          {t.effectiveHp}
-                          {renderSortIcon('effectiveHp')}
-                        </button>
-                      </TableHead>
+            {/* 表格展示：固定顶部列头与左侧职业行头，移动端横向滑动时始终保留职业上下文 */}
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={t.adjustmentOverview}
+              className="flex-1 min-h-0 rounded-lg border border-border/60 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <table className="w-full caption-bottom text-sm border-separate border-spacing-0 min-w-[600px] sm:min-w-0">
+                <TableHeader className="sticky top-0 z-20">
+                  <TableRow className="border-b-0 hover:bg-transparent">
+                    <TableHead
+                      aria-sort={getAriaSort('default')}
+                      className="sticky left-0 z-30 min-w-[136px] sm:min-w-[170px] whitespace-nowrap bg-background border-b border-r border-border/60 p-0"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('default')}
+                        className="flex h-11 w-full items-center gap-1 px-3 sm:px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      >
+                        {t.job}
+                        {renderSortIcon('default')}
+                      </button>
+                    </TableHead>
+                    <TableHead
+                      aria-sort={getAriaSort('hp')}
+                      className="min-w-[88px] whitespace-nowrap bg-background border-b border-border/60 p-0"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('hp')}
+                        className="flex h-11 w-full items-center gap-1 px-3 sm:px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      >
+                        {t.baseHp}
+                        {renderSortIcon('hp')}
+                      </button>
+                    </TableHead>
+                    <TableHead
+                      aria-sort={getAriaSort('damageDealt')}
+                      className="min-w-[96px] whitespace-nowrap bg-background border-b border-border/60 p-0"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('damageDealt')}
+                        className="flex h-11 w-full items-center gap-1 px-3 sm:px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      >
+                        {t.damageDealt}
+                        {renderSortIcon('damageDealt')}
+                      </button>
+                    </TableHead>
+                    <TableHead
+                      aria-sort={getAriaSort('damageTaken')}
+                      className="min-w-[96px] whitespace-nowrap bg-background border-b border-border/60 p-0"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('damageTaken')}
+                        className="flex h-11 w-full items-center gap-1 px-3 sm:px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      >
+                        {t.damageTaken}
+                        {renderSortIcon('damageTaken')}
+                      </button>
+                    </TableHead>
+                    <TableHead
+                      aria-sort={getAriaSort('lbGauge')}
+                      className="min-w-[112px] whitespace-nowrap bg-background border-b border-border/60 p-0"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('lbGauge')}
+                        className="flex h-11 w-full items-center gap-1 px-3 sm:px-4 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      >
+                        {t.lbGauge}
+                        {renderSortIcon('lbGauge')}
+                      </button>
+                    </TableHead>
+                    <TableHead
+                      aria-sort={getAriaSort('effectiveHp')}
+                      className="min-w-[100px] whitespace-nowrap bg-background border-b border-border/60 p-0"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('effectiveHp')}
+                        className="flex h-11 w-full items-center justify-end gap-1 px-3 sm:px-4 text-right font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      >
+                        {t.effectiveHp}
+                        {renderSortIcon('effectiveHp')}
+                      </button>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredOverviewData.length === 0 ? (
+                    <TableRow className="border-b-0">
+                      <TableCell colSpan={6} className="h-44 text-center">
+                        <div className="flex flex-col items-center justify-center gap-2.5 text-muted-foreground">
+                          <p className="text-sm">{t.noMatchingJobs}</p>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setOverviewSearch('');
+                              setOverviewRoleFilter('all');
+                            }}
+                          >
+                            {t.clearFilters}
+                          </Button>
+                        </div>
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredOverviewData.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="h-44 text-center">
-                          <div className="flex flex-col items-center justify-center gap-2.5 text-muted-foreground">
-                            <p className="text-sm">{t.noMatchingJobs}</p>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setOverviewSearch('');
-                                setOverviewRoleFilter('all');
-                              }}
+                  ) : (
+                    filteredOverviewData.map((job) => {
+                      const effHp = calculateEffectiveHp(job.hp, job.damageTaken);
+                      const jobName = job.name[language] || job.name.zh;
+
+                      return (
+                        <TableRow key={job.id} className="group border-b-0 hover:bg-muted/40">
+                          {/* 职业行头单元格：横向滚动时固定在左侧 */}
+                          <th
+                            scope="row"
+                            className="sticky left-0 z-10 bg-background group-hover:bg-muted/40 transition-colors border-b border-r border-border/40 px-3 sm:px-4 py-2 sm:py-2.5 text-left font-medium whitespace-nowrap"
+                          >
+                            <div className="flex items-center gap-2">
+                              <img
+                                src={`./jobs/${job.id}.png`}
+                                alt={jobName}
+                                className="w-5 sm:w-6 h-5 sm:h-6 object-contain shrink-0"
+                              />
+                              <span className="text-xs sm:text-sm font-normal text-foreground">{jobName}</span>
+                            </div>
+                          </th>
+
+                          {/* 基础HP */}
+                          <TableCell className="text-xs sm:text-sm tabular-nums whitespace-nowrap border-b border-border/40 px-3 sm:px-4 py-2 sm:py-2.5">
+                            {job.hp.toLocaleString()}
+                          </TableCell>
+
+                          {/* 给予伤害 */}
+                          <TableCell className="whitespace-nowrap border-b border-border/40 px-3 sm:px-4 py-2 sm:py-2.5">
+                            <span
+                              className={cn(
+                                'text-xs tabular-nums font-medium',
+                                job.damageDealt < 0
+                                  ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                                  : 'text-muted-foreground'
+                              )}
                             >
-                              {t.clearFilters}
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredOverviewData.map((job) => {
-                        const effHp = calculateEffectiveHp(job.hp, job.damageTaken);
-                        const jobName = job.name[language] || job.name.zh;
+                              {formatPercent(job.damageDealt)}
+                            </span>
+                          </TableCell>
 
-                        return (
-                          <TableRow key={job.id} className="hover:bg-muted/40">
-                            {/* 职业单元格 */}
-                            <TableCell className="font-medium py-2 sm:py-2.5 whitespace-nowrap">
-                              <div className="flex items-center gap-2">
-                                <img
-                                  src={`./jobs/${job.id}.png`}
-                                  alt={jobName}
-                                  className="w-5 sm:w-6 h-5 sm:h-6 object-contain shrink-0"
-                                />
-                                <span className="text-xs sm:text-sm font-normal text-foreground">{jobName}</span>
-                              </div>
-                            </TableCell>
+                          {/* 受到伤害 */}
+                          <TableCell className="whitespace-nowrap border-b border-border/40 px-3 sm:px-4 py-2 sm:py-2.5">
+                            <span
+                              className={cn(
+                                'text-xs tabular-nums font-semibold px-1.5 py-0.5 rounded',
+                                job.damageTaken <= -0.5
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                  : 'bg-sky-500/12 text-sky-700 dark:text-sky-400'
+                              )}
+                            >
+                              {formatPercent(job.damageTaken)}
+                            </span>
+                          </TableCell>
 
-                            {/* 基础HP */}
-                            <TableCell className="text-xs sm:text-sm tabular-nums whitespace-nowrap py-2 sm:py-2.5">
-                              {job.hp.toLocaleString()}
-                            </TableCell>
+                          {/* 极限槽 */}
+                          <TableCell className="whitespace-nowrap border-b border-border/40 px-3 sm:px-4 py-2 sm:py-2.5">
+                            <span
+                              className={cn(
+                                'text-xs tabular-nums',
+                                job.lbGauge > 0
+                                  ? 'text-amber-700 dark:text-amber-400 font-medium'
+                                  : job.lbGauge < 0
+                                  ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                                  : 'text-muted-foreground'
+                              )}
+                            >
+                              {formatLbGauge(job.lbGauge)}
+                            </span>
+                          </TableCell>
 
-                            {/* 给予伤害 */}
-                            <TableCell className="whitespace-nowrap py-2 sm:py-2.5">
-                              <span
-                                className={cn(
-                                  'text-xs tabular-nums font-medium',
-                                  job.damageDealt < 0
-                                    ? 'text-rose-600 dark:text-rose-400 font-semibold'
-                                    : 'text-muted-foreground'
-                                )}
-                              >
-                                {formatPercent(job.damageDealt)}
-                              </span>
-                            </TableCell>
-
-                            {/* 受到伤害 */}
-                            <TableCell className="whitespace-nowrap py-2 sm:py-2.5">
-                              <span
-                                className={cn(
-                                  'text-xs tabular-nums font-semibold px-1.5 py-0.5 rounded',
-                                  job.damageTaken <= -0.5
-                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                                    : 'bg-sky-500/12 text-sky-700 dark:text-sky-400'
-                                )}
-                              >
-                                {formatPercent(job.damageTaken)}
-                              </span>
-                            </TableCell>
-
-                            {/* 极限槽 */}
-                            <TableCell className="whitespace-nowrap py-2 sm:py-2.5">
-                              <span
-                                className={cn(
-                                  'text-xs tabular-nums',
-                                  job.lbGauge > 0
-                                    ? 'text-amber-700 dark:text-amber-400 font-medium'
-                                    : job.lbGauge < 0
-                                    ? 'text-emerald-700 dark:text-emerald-400 font-medium'
-                                    : 'text-muted-foreground'
-                                )}
-                              >
-                                {formatLbGauge(job.lbGauge)}
-                              </span>
-                            </TableCell>
-
-                            {/* 等效血量 */}
-                            <TableCell className="text-right whitespace-nowrap py-2 sm:py-2.5 pr-4">
-                              <span className="font-bold text-xs sm:text-sm tabular-nums text-primary">
-                                {effHp.toLocaleString()}
-                              </span>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </table>
-                <ScrollBar orientation="horizontal" className="h-1.5 p-0 border-none" />
-                <ScrollBar orientation="vertical" className="w-1.5 p-0 border-none" />
-              </ScrollArea>
+                          {/* 等效血量 */}
+                          <TableCell className="text-right whitespace-nowrap border-b border-border/40 px-3 sm:px-4 py-2 sm:py-2.5">
+                            <span className="font-bold text-xs sm:text-sm tabular-nums text-primary">
+                              {effHp.toLocaleString()}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </table>
             </div>
           </TabsContent>
 
@@ -512,179 +529,176 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
           <TabsContent
             value="calc"
             className={cn(
-              "flex-1 min-h-0 p-4 sm:p-6 pt-3 gap-3 m-0 mt-0 overflow-hidden outline-none",
+              "flex-1 min-h-0 p-3.5 sm:p-6 pt-3 gap-3 m-0 mt-0 overflow-hidden outline-none",
               activeTab === 'calc' ? 'flex flex-col' : '!hidden'
             )}
           >
-            {/* 顶部配置面板 */}
-            <TooltipProvider delayDuration={0}>
-              <div
-                className={cn(
-                  "p-3 rounded-xl border border-border/60 bg-muted/30",
-                  mobileCalcView === 'results' ? "hidden sm:grid" : "grid",
-                  "grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.5fr_1.5fr_auto_1fr] gap-x-4 gap-y-2.5"
-                )}
-              >
-                {/* 1. 自身职业选择 */}
-                <div className="space-y-1.5">
-                  <div className="h-5 flex items-center gap-1">
-                    <Label htmlFor="calc-attacker-job" className="text-xs text-muted-foreground font-medium">
-                      {t.attackerJob}
-                    </Label>
-                    <HelpTip content={t.attackerJobTip} />
-                  </div>
-                  <Select value={attackerJobId} onValueChange={setAttackerJobId}>
-                    <SelectTrigger id="calc-attacker-job" className="h-9 bg-background">
-                      <SelectValue>
-                        <div className="flex items-center gap-2">
-                          <img
-                            src={`./jobs/${attackerJob.id}.png`}
-                            alt={attackerJob.name[language] || attackerJob.name.zh}
-                            className="w-4 h-4 object-contain"
-                          />
-                          <span>{attackerJob.name[language] || attackerJob.name.zh}</span>
-                        </div>
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent className="max-h-[300px]">
-                      {JOB_DATA.map((job) => (
-                        <SelectItem key={job.id} value={job.id}>
-                          <div className="flex items-center gap-2">
+            {/* 移动端表单模式可滚动容器，避免矮屏手机底部确认按钮被裁切 */}
+            <div
+              className={cn(
+                "space-y-3",
+                mobileCalcView === 'form' ? "flex-1 min-h-0 overflow-y-auto sm:flex-none sm:overflow-visible" : "hidden sm:block"
+              )}
+            >
+              {/* 顶部配置面板 */}
+              <TooltipProvider delayDuration={0}>
+                <div className="p-3 rounded-xl border border-border/60 bg-muted/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.35fr_1.15fr_minmax(9.5rem,auto)_minmax(8.5rem,1fr)] gap-x-4 gap-y-3">
+                  {/* 1. 自身职业选择 */}
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="min-h-5 flex items-center gap-1">
+                      <Label htmlFor="calc-attacker-job" className="text-xs text-muted-foreground font-medium leading-snug">
+                        {t.attackerJob}
+                      </Label>
+                      <HelpTip content={t.attackerJobTip} />
+                    </div>
+                    <Select value={attackerJobId} onValueChange={setAttackerJobId}>
+                      <SelectTrigger id="calc-attacker-job" className="h-10 sm:h-9 bg-background">
+                        <SelectValue>
+                          <div className="flex items-center gap-2 min-w-0">
                             <img
-                              src={`./jobs/${job.id}.png`}
-                              alt={job.name[language] || job.name.zh}
-                              className="w-4 h-4 object-contain"
+                              src={`./jobs/${attackerJob.id}.png`}
+                              alt={attackerJob.name[language] || attackerJob.name.zh}
+                              className="w-4 h-4 object-contain shrink-0"
                             />
-                            <span>{job.name[language] || job.name.zh}</span>
+                            <span className="truncate">{attackerJob.name[language] || attackerJob.name.zh}</span>
                           </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* 2. 连招威力 */}
-                <div className="space-y-1.5">
-                  <div className="h-5 flex items-center gap-1">
-                    <Label htmlFor="calc-potency" className="text-xs text-muted-foreground font-medium">
-                      {t.comboPotency}
-                    </Label>
-                    <HelpTip content={t.comboPotencyTip} />
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent className="max-h-[300px]">
+                        {JOB_DATA.map((job) => (
+                          <SelectItem key={job.id} value={job.id}>
+                            <div className="flex items-center gap-2">
+                              <img
+                                src={`./jobs/${job.id}.png`}
+                                alt={job.name[language] || job.name.zh}
+                                className="w-4 h-4 object-contain shrink-0"
+                              />
+                              <span>{job.name[language] || job.name.zh}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <Input
-                    id="calc-potency"
-                    type="number"
-                    min={0}
-                    max={999999}
-                    step={1000}
-                    value={potency}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      if (isNaN(val)) return;
-                      setPotency(Math.min(999999, Math.max(0, Math.floor(val))));
-                    }}
-                    className="h-9 bg-background tabular-nums text-base sm:text-sm"
-                    placeholder="40000"
-                  />
-                </div>
 
-                {/* 3. 斗志昂扬 */}
-                <div className="space-y-1.5 w-full sm:w-28 shrink-0">
-                  <div className="h-5 flex items-center">
-                    <Label htmlFor="calc-battle-high" className="text-xs text-muted-foreground font-medium">
-                      {t.battleHigh}
-                    </Label>
-                  </div>
-                  <div className="flex items-center h-9 border border-input rounded-md bg-background overflow-hidden w-full focus-within:ring-2 focus-within:ring-ring/40">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="-1"
-                      className="h-full w-8 rounded-none border-r border-input hover:bg-muted text-muted-foreground shrink-0"
-                      onClick={() => setBattleHighLevel((prev) => Math.max(0, prev - 1))}
-                      disabled={battleHighLevel <= 0}
-                    >
-                      <Minus className="h-3.5 w-3.5" />
-                    </Button>
+                  {/* 2. 连招威力 */}
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="min-h-5 flex items-center gap-1">
+                      <Label htmlFor="calc-potency" className="text-xs text-muted-foreground font-medium leading-snug">
+                        {t.comboPotency}
+                      </Label>
+                      <HelpTip content={t.comboPotencyTip} />
+                    </div>
                     <Input
-                      id="calc-battle-high"
+                      id="calc-potency"
                       type="number"
                       min={0}
-                      max={5}
-                      value={battleHighLevel}
+                      max={999999}
+                      step={1000}
+                      value={potency}
                       onChange={(e) => {
                         const val = Number(e.target.value);
                         if (isNaN(val)) return;
-                        setBattleHighLevel(Math.min(5, Math.max(0, Math.floor(val))));
+                        setPotency(Math.min(999999, Math.max(0, Math.floor(val))));
                       }}
-                      className="h-full border-0 text-center font-bold text-base sm:text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="h-10 sm:h-9 bg-background tabular-nums text-base sm:text-sm"
+                      placeholder="40000"
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="+1"
-                      className="h-full w-8 rounded-none border-l border-input hover:bg-muted text-muted-foreground shrink-0"
-                      onClick={() => setBattleHighLevel((prev) => Math.min(5, prev + 1))}
-                      disabled={battleHighLevel >= 5}
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </Button>
                   </div>
-                </div>
 
-                {/* 4. 坚守阵地 */}
-                <div className="space-y-1.5 shrink-0">
-                  <div className="h-5 flex items-center gap-1">
-                    <Label htmlFor="calc-guard" className="text-xs text-muted-foreground font-medium">
-                      {t.guard}
-                    </Label>
-                    <HelpTip content={t.guardTip} />
+                  {/* 3. 斗志昂扬 */}
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="min-h-5 flex items-center">
+                      <Label htmlFor="calc-battle-high" className="text-xs text-muted-foreground font-medium leading-snug">
+                        {t.battleHigh}
+                      </Label>
+                    </div>
+                    <div className="flex items-center h-10 sm:h-9 border border-input rounded-md bg-background overflow-hidden w-full focus-within:ring-2 focus-within:ring-ring/40">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="-1"
+                        className="h-full w-10 sm:w-8 rounded-none border-r border-input hover:bg-muted text-muted-foreground shrink-0"
+                        onClick={() => setBattleHighLevel((prev) => Math.max(0, prev - 1))}
+                        disabled={battleHighLevel <= 0}
+                      >
+                        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                      <Input
+                        id="calc-battle-high"
+                        type="number"
+                        min={0}
+                        max={5}
+                        value={battleHighLevel}
+                        onChange={(e) => {
+                          const val = Number(e.target.value);
+                          if (isNaN(val)) return;
+                          setBattleHighLevel(Math.min(5, Math.max(0, Math.floor(val))));
+                        }}
+                        className="h-full border-0 text-center font-bold text-base sm:text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="+1"
+                        className="h-full w-10 sm:w-8 rounded-none border-l border-input hover:bg-muted text-muted-foreground shrink-0"
+                        onClick={() => setBattleHighLevel((prev) => Math.min(5, prev + 1))}
+                        disabled={battleHighLevel >= 5}
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="h-9 flex items-center">
-                    <Switch
-                      id="calc-guard"
-                      checked={isGuarding}
-                      onCheckedChange={setIsGuarding}
-                    />
+
+                  {/* 4. 坚守阵地 */}
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="min-h-5 flex items-center gap-1">
+                      <Label htmlFor="calc-guard" className="text-xs text-muted-foreground font-medium leading-snug">
+                        {t.guard}
+                      </Label>
+                      <HelpTip content={t.guardTip} />
+                    </div>
+                    <div className="h-10 sm:h-9 flex items-center">
+                      <Switch
+                        id="calc-guard"
+                        checked={isGuarding}
+                        onCheckedChange={setIsGuarding}
+                      />
+                    </div>
                   </div>
                 </div>
+              </TooltipProvider>
+
+              {/* 移动端专属确认按钮 */}
+              <div className="sm:hidden flex flex-col gap-2 pt-1 pb-1">
+                <Button
+                  type="button"
+                  className="w-full h-11 text-sm font-semibold flex items-center justify-center gap-2 shadow-sm"
+                  onClick={() => setMobileCalcView('results')}
+                >
+                  <Flame className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t.confirmCalc}</span>
+                </Button>
               </div>
-            </TooltipProvider>
-
-            {/* 移动端专属确认按钮 */}
-            <div
-              className={cn(
-                "sm:hidden flex flex-col gap-2 pt-1",
-                mobileCalcView === 'results' && "hidden"
-              )}
-            >
-              <Button
-                type="button"
-                className="w-full h-10 text-sm font-semibold flex items-center justify-center gap-2 shadow-sm"
-                onClick={() => setMobileCalcView('results')}
-              >
-                <Flame className="h-4 w-4" />
-                <span>{t.confirmCalc}</span>
-              </Button>
             </div>
 
             {/* 移动端专属参数概览条 */}
             <div
               className={cn(
-                "sm:hidden items-center justify-between p-2.5 rounded-lg border border-border/60 bg-muted/30 text-xs shrink-0",
+                "sm:hidden items-center justify-between gap-2 p-2.5 rounded-lg border border-border/60 bg-muted/30 text-xs shrink-0",
                 mobileCalcView === 'results' ? "flex" : "hidden"
               )}
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 <img
                   src={`./jobs/${attackerJob.id}.png`}
                   alt={attackerJob.name[language] || attackerJob.name.zh}
                   className="w-5 h-5 object-contain shrink-0"
                 />
-                <div className="flex items-center gap-1.5 truncate">
-                  <span className="font-medium text-foreground">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
+                  <span className="font-medium text-foreground truncate max-w-[11rem]">
                     {attackerJob.name[language] || attackerJob.name.zh}
                   </span>
                   <span className="text-muted-foreground">·</span>
@@ -712,24 +726,24 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs px-2.5 shrink-0 ml-2"
+                className="h-9 text-xs px-2.5 shrink-0"
                 onClick={() => setMobileCalcView('form')}
               >
-                <SlidersHorizontal className="h-3 w-3 mr-1" />
-                {t.editParams}
+                <SlidersHorizontal className="h-3.5 w-3.5 mr-1 shrink-0" aria-hidden="true" />
+                <span>{t.editParams}</span>
               </Button>
             </div>
 
             {/* 移动端操作栏 */}
             <div
               className={cn(
-                "sm:hidden items-center justify-between gap-2 text-xs pt-1 shrink-0",
+                "sm:hidden items-center justify-between gap-2 text-xs pt-0.5 shrink-0",
                 mobileCalcView === 'results' ? "flex" : "hidden"
               )}
             >
-              <div className="flex-1 max-w-[150px]">
+              <div className="flex-1 min-w-0">
                 <Select value={calcRoleFilter} onValueChange={setCalcRoleFilter}>
-                  <SelectTrigger className="h-8 text-xs bg-background" aria-label={t.filterRole}>
+                  <SelectTrigger className="h-9 text-xs bg-background" aria-label={t.filterRole}>
                     <SelectValue placeholder={t.allRoles} />
                   </SelectTrigger>
                   <SelectContent>
@@ -745,18 +759,18 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs px-2.5 shrink-0"
+                className="h-9 text-xs px-2.5 shrink-0"
                 onClick={() =>
                   setCalcSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))
                 }
               >
-                <ArrowUpDown className="h-3 w-3 mr-1" />
-                {calcSortOrder === 'desc' ? t.sortHighToLow : t.sortLowToHigh}
+                <ArrowUpDown className="h-3.5 w-3.5 mr-1 shrink-0" aria-hidden="true" />
+                <span>{calcSortOrder === 'desc' ? t.sortHighToLow : t.sortLowToHigh}</span>
               </Button>
             </div>
 
             {/* 桌面端操作栏 */}
-            <div className="hidden sm:flex items-center justify-between text-xs pt-1">
+            <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
               <div className="flex flex-wrap items-center gap-1" role="group" aria-label={t.filterRole}>
                 {roles.map((r) => (
                   <Button
@@ -781,8 +795,8 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
                   setCalcSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))
                 }
               >
-                <ArrowUpDown className="h-3 w-3 mr-1" />
-                {calcSortOrder === 'desc' ? t.sortHighToLow : t.sortLowToHigh}
+                <ArrowUpDown className="h-3 w-3 mr-1 shrink-0" aria-hidden="true" />
+                <span>{calcSortOrder === 'desc' ? t.sortHighToLow : t.sortLowToHigh}</span>
               </Button>
             </div>
 
@@ -856,11 +870,11 @@ export function AdjustmentLookup({ open, onOpenChange }: AdjustmentLookupProps) 
                           </div>
 
                           {/* 底部详情 */}
-                          <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 border-t border-border/30">
-                            <span className="tabular-nums">
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground pt-1 border-t border-border/30">
+                            <span className="tabular-nums shrink-0">
                               HP: {target.hp.toLocaleString()}
                             </span>
-                            <div>
+                            <div className="shrink-0">
                               <span>{t.finalDamage}: </span>
                               <span className="font-semibold text-foreground tabular-nums">
                                 {finalDamage.toLocaleString()}

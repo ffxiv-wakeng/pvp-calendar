@@ -1,9 +1,9 @@
 {
   "name": "pvp-calendar",
   "private": true,
-  "version": "1.0.5",
+  "version": "1.0.6",
   "supportGameVer": "7.58",
-  "lastUpdate": "2026-11-13",
+  "lastUpdate": "2026-12-08",
   "type": "module",
   "scripts": {
     "dev": "vite",
